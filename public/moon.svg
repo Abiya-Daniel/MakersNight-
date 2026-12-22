@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="lunar-surface" cx="28%" cy="22%" r="82%">
+      <stop offset="0" stop-color="#f4f4f0"/>
+      <stop offset=".28" stop-color="#d8dce0"/>
+      <stop offset=".64" stop-color="#a4acb5"/>
+      <stop offset=".88" stop-color="#7c8794"/>
+      <stop offset="1" stop-color="#4c5869"/>
+    </radialGradient>
+    <radialGradient id="terminator" cx="26%" cy="28%" r="83%">
+      <stop offset=".42" stop-color="#061023" stop-opacity="0"/>
+      <stop offset=".78" stop-color="#09142a" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#050914" stop-opacity=".76"/>
+    </radialGradient>
+    <radialGradient id="crater" cx="34%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#596679" stop-opacity=".18"/>
+      <stop offset=".7" stop-color="#3c4b60" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#e4e9ed" stop-opacity=".43"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" seed="12"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <filter id="halo" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <clipPath id="moon-clip">
+      <circle cx="400" cy="400" r="330"/>
+    </clipPath>
+  </defs>
+  <circle cx="400" cy="400" r="344" fill="#9dbde5" opacity=".18" filter="url(#halo)"/>
+  <circle cx="400" cy="400" r="330" fill="url(#lunar-surface)"/>
+  <g clip-path="url(#moon-clip)">
+    <path d="M182 145c36-26 83-30 118-9 27 16 32 43 15 68-14 22-41 38-71 39-35 2-68-20-77-50-6-19 0-37 15-48z" fill="#596577" opacity=".11"/>
+    <path d="M421 232c42-30 99-26 133 5 29 27 35 65 11 91-25 27-69 36-104 18-31-16-50-49-46-79 1-14 3-25 6-35z" fill="#566273" opacity=".1"/>
+    <path d="M121 448c35-28 85-38 126-22 35 14 53 46 41 77-11 30-45 54-80 55-39 1-77-24-87-59-5-18-5-36 0-51z" fill="#505d6e" opacity=".1"/>
+    <path d="M378 492c44-34 105-39 146-11 32 22 43 61 24 92-18 31-59 49-99 43-42-6-77-38-81-75-2-17 1-34 10-49z" fill="#4d596a" opacity=".12"/>
+    <rect x="60" y="60" width="680" height="680" filter="url(#grain)" opacity=".2" style="mix-blend-mode:soft-light"/>
+    <g fill="url(#crater)" stroke="#596578" stroke-opacity=".25" stroke-width="2">
+      <ellipse cx="248" cy="226" rx="43" ry="37"/><ellipse cx="517" cy="204" rx="30" ry="26"/>
+      <ellipse cx="580" cy="336" rx="54" ry="47"/><ellipse cx="172" cy="438" rx="34" ry="28"/>
+      <ellipse cx="360" cy="372" rx="24" ry="20"/><ellipse cx="275" cy="548" rx="59" ry="48"/>
+      <ellipse cx="486" cy="552" rx="35" ry="30"/><ellipse cx="430" cy="270" rx="18" ry="15"/>
+      <ellipse cx="149" cy="310" rx="16" ry="14"/><ellipse cx="633" cy="472" rx="22" ry="18"/>
+      <ellipse cx="365" cy="632" rx="28" ry="23"/><ellipse cx="540" cy="638" rx="18" ry="15"/>
+      <ellipse cx="216" cy="637" rx="20" ry="16"/><ellipse cx="660" cy="245" rx="15" ry="12"/>
+      <ellipse cx="316" cy="311" rx="13" ry="10"/><ellipse cx="470" cy="430" rx="17" ry="14"/>
+    </g>
+    <g fill="none" stroke="#f4f6f7" stroke-opacity=".25" stroke-width="1.5">
+      <ellipse cx="239" cy="216" rx="43" ry="36"/><ellipse cx="508" cy="195" rx="30" ry="25"/>
+      <ellipse cx="568" cy="326" rx="54" ry="46"/><ellipse cx="163" cy="428" rx="34" ry="27"/>
+      <ellipse cx="266" cy="538" rx="59" ry="47"/><ellipse cx="477" cy="542" rx="35" ry="29"/>
+    </g>
+    <g fill="#526176" opacity=".25">
+      <circle cx="305" cy="177" r="8"/><circle cx="330" cy="195" r="5"/><circle cx="543" cy="260" r="7"/>
+      <circle cx="197" cy="523" r="6"/><circle cx="415" cy="489" r="9"/><circle cx="598" cy="580" r="6"/>
+      <circle cx="332" cy="451" r="7"/><circle cx="125" cy="370" r="5"/><circle cx="448" cy="614" r="5"/>
+    </g>
+    <g fill="url(#crater)" opacity=".32">
+      <circle cx="295" cy="250" r="8"/><circle cx="347" cy="228" r="5"/><circle cx="468" cy="176" r="9"/>
+      <circle cx="626" cy="386" r="8"/><circle cx="132" cy="491" r="9"/><circle cx="339" cy="594" r="7"/>
+      <circle cx="401" cy="529" r="5"/><circle cx="541" cy="474" r="8"/><circle cx="208" cy="350" r="6"/>
+      <circle cx="326" cy="406" r="5"/><circle cx="462" cy="350" r="6"/><circle cx="591" cy="534" r="5"/>
+    </g>
+    <circle cx="400" cy="400" r="330" fill="url(#terminator)"/>
+  </g>
+  <circle cx="400" cy="400" r="329" fill="none" stroke="#f4f6ff" stroke-opacity=".48" stroke-width="2"/>
+</svg>
