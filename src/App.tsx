@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
-import * as XLSX from 'xlsx'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Lenis from 'lenis'
+import { mountSpaceJourney } from './spaceJourney'
+import type { MoonSceneHandle } from './MoonSphere'
 import {
   ArrowRight, ArrowDown, ArrowUpRight, Bell, CircuitBoard, Cpu, Download, ExternalLink,
   LayoutDashboard, LogOut, Menu, Megaphone, Send, Settings, Trophy,
@@ -16,6 +15,9 @@ import './index.css'
 import './home.css'
 import './dark-theme.css'
 import './moonlight.css'
+import './cinematic.css'
+
+const MoonSphere = lazy(() => import('./MoonSphere'))
 
 type Profile = {
   id: string; full_name: string; email: string; college_name?: string;
@@ -202,40 +204,71 @@ function PublicNav() {
 }
 
 function NightSky() {
-  const stars = Array.from({ length: 76 }, (_, index) => index)
+  const layers = [
+    { name: 'far', count: 44, offset: 13 },
+    { name: 'mid', count: 58, offset: 37 },
+    { name: 'near', count: 34, offset: 71 }
+  ]
   return (
     <div className="night-sky" aria-hidden="true">
+      <div className="space-veil" />
+      <div className="galaxy galaxy-one" />
+      <div className="galaxy galaxy-two" />
       <div className="sky-nebula sky-nebula-one" />
       <div className="sky-nebula sky-nebula-two" />
-      <div className="star-field">
-        {stars.map(index => (
-          <i
-            key={index}
-            className={`sky-star ${index % 13 === 0 ? 'sky-star-bright' : ''}`}
-            style={{
-              left: `${(index * 37 + 13) % 100}%`,
-              top: `${(index * 61 + 7) % 100}%`,
-              animationDelay: `-${((index * 17) % 90) / 10}s`
-            }}
-          />
-        ))}
-      </div>
+      {layers.map(({ name, count, offset }) => (
+        <div className={`star-depth star-depth-${name}`} key={name}>
+          <div className="star-field">
+            {Array.from({ length: count }, (_, index) => (
+              <i
+                key={index}
+                className={`sky-star ${index % 13 === 0 ? 'sky-star-bright' : ''}`}
+                style={{
+                  left: `${(index * 37 + offset) % 100}%`,
+                  top: `${(index * 61 + offset * 3) % 100}%`,
+                  animationDelay: `-${((index * 17) % 90) / 10}s`
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
       <svg className="constellation" viewBox="0 0 360 180">
         <path d="M25 126 86 83 145 108 211 40 270 72 332 23" />
         <g><circle cx="25" cy="126" r="2" /><circle cx="86" cy="83" r="2.5" /><circle cx="145" cy="108" r="2" /><circle cx="211" cy="40" r="3" /><circle cx="270" cy="72" r="2" /><circle cx="332" cy="23" r="2.5" /></g>
       </svg>
+      <svg className="space-orbit" viewBox="0 0 1200 700">
+        <ellipse cx="600" cy="350" rx="520" ry="180" />
+        <ellipse cx="600" cy="350" rx="410" ry="270" />
+      </svg>
+      <span className="space-planet space-planet-one"><i /></span>
+      <span className="space-planet space-planet-two"><i /></span>
+      <span className="space-planet space-planet-three"><i /></span>
+      <span className="space-particle space-particle-one" />
+      <span className="space-particle space-particle-two" />
+      {Array.from({ length: 7 }, (_, index) => (
+        <span
+          key={index}
+          className="space-particle space-particle-fg"
+          style={{ left: `${(index * 13 + 9) % 90}%`, top: `${(index * 17 + 12) % 84}%` }}
+        />
+      ))}
+      <svg className="journey-circuit" viewBox="0 0 1200 280" aria-hidden="true">
+        <path d="M20 70 H240 L310 130 H560 L630 70 H980 L1040 130 H1180" />
+        <path d="M80 200 H360 L430 150 H700 L770 210 H1120" />
+        <path d="M310 130 V210 H520" />
+      </svg>
       <div className="shooting-star" />
-      <div className="sky-cloud sky-cloud-back" />
-      <div className="sky-cloud sky-cloud-front" />
-      <div className="sky-horizon" />
     </div>
   )
 }
 
-function MoonJourney() {
+function HeroAtmosphere() {
   return (
-    <div className="moon-journey" aria-hidden="true">
-      <img src="/moon.svg" alt="" />
+    <div className="hero-atmosphere" aria-hidden="true">
+      <div className="sky-cloud sky-cloud-back" />
+      <div className="sky-cloud sky-cloud-front" />
+      <div className="sky-horizon" />
     </div>
   )
 }
@@ -291,12 +324,18 @@ function CustomCursor() {
       page.style.setProperty('--pointer-y', `${event.clientY}px`)
       const x = event.clientX / window.innerWidth - .5
       const y = event.clientY / window.innerHeight - .5
-      page.style.setProperty('--moon-shift-x', `${x * 18}px`)
-      page.style.setProperty('--moon-shift-y', `${y * 14}px`)
+      page.style.setProperty('--pointer-nx', x.toFixed(4))
+      page.style.setProperty('--pointer-ny', y.toFixed(4))
+      page.style.setProperty('--moon-shift-x', `${x * 16}px`)
+      page.style.setProperty('--moon-shift-y', `${y * 12}px`)
       page.style.setProperty('--stars-shift-x', `${x * -22}px`)
       page.style.setProperty('--stars-shift-y', `${y * -14}px`)
+      page.style.setProperty('--dust-shift-x', `${x * 34}px`)
+      page.style.setProperty('--dust-shift-y', `${y * 26}px`)
       page.style.setProperty('--cloud-shift-x', `${x * 12}px`)
       page.style.setProperty('--cloud-shift-x-reverse', `${x * -12}px`)
+      page.style.setProperty('--particle-shift-x', `${x * 26}px`)
+      page.style.setProperty('--particle-shift-y', `${y * 22}px`)
       const speed = Math.min(1, Math.hypot(event.clientX - lastX, event.clientY - lastY) / 90)
       cursor.style.setProperty('--cursor-rotation', `${speed * 22}deg`)
       lastX = event.clientX
@@ -373,11 +412,11 @@ function MotionFaqItem({ question, answer }: { question: string; answer: string 
 function MagneticLink({ to, children }: { to: string; children: ReactNode }) {
   const ref = useRef<HTMLAnchorElement>(null)
   function move(event: ReactPointerEvent<HTMLAnchorElement>) {
-    if (window.matchMedia('(pointer: coarse)').matches) return
+    if (window.matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches) return
     const rect = event.currentTarget.getBoundingClientRect()
     const dx = event.clientX - rect.left - rect.width / 2
     const dy = event.clientY - rect.top - rect.height / 2
-    gsap.to(event.currentTarget, { x: dx * .08, y: dy * .12, duration: .25, ease: 'power2.out' })
+    gsap.to(event.currentTarget, { x: dx * .12, y: dy * .16, duration: .28, ease: 'power2.out' })
   }
   function reset() { if (ref.current) gsap.to(ref.current, { x: 0, y: 0, duration: .45, ease: 'elastic.out(1, .45)' }) }
   return <Link ref={ref} to={to} className="button primary hero-register magnetic-link" onPointerMove={move} onPointerLeave={reset}>{children}</Link>
@@ -391,7 +430,14 @@ function HowItWorks() {
     ['04','SHOWCASE YOUR INNOVATION','Present what you built and the impact it can make.']
   ]
   return (
-    <section className="section process-section">
+    <section className="section process-section journey-scene">
+      <svg className="circuit-field" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M30 90 H260 L330 150 H610 L690 90 H1040" />
+        <path d="M90 300 H390 L470 220 H760 L840 300 H1160" />
+        <path d="M330 150 V250 H560 V340" />
+        <path d="M690 90 V190 H900 V280" />
+      </svg>
+      <div className="scene-drift">
       <div className="section-label reveal-up">03 / THE PROCESS</div>
       <div className="process-heading reveal-up"><h2>One idea.<br /><span>Four moves.</span></h2><p>A clear path from first thought to something you can hold, test and share.</p></div>
       <div className="process-rail">
@@ -399,6 +445,7 @@ function HowItWorks() {
           <span className="process-number">{number}</span><div className="process-node"><i /></div>
           <h3>{title}</h3><p>{description}</p>
         </article>)}
+      </div>
       </div>
     </section>
   )
@@ -414,7 +461,8 @@ function EventTimeline() {
     ['06','MAKER’S NIGHT 2026','To Be Announced']
   ]
   return (
-    <section className="section timeline-section" id="timeline">
+    <section className="section timeline-section journey-scene" id="timeline">
+      <div className="scene-drift">
       <div className="timeline-intro reveal-up"><div><div className="section-label">05 / THE ROAD AHEAD</div><h2>The road to<br /><span>Maker&apos;sNight.</span></h2></div><p>Every milestone moves an idea closer to the real world.<br />Dates will be announced by the organizing team.</p></div>
       <div className="timeline-track">
         <div className="timeline-rule" />
@@ -424,12 +472,14 @@ function EventTimeline() {
         </article>)}
       </div>
       <div className="timeline-foot"><span>MAKER&apos;SNIGHT 2026</span><span>COLLEGE OF ENGINEERING PERUMON · KERALA</span></div>
+      </div>
     </section>
   )
 }
 
 function Home() {
   const pageRef = useRef<HTMLDivElement>(null)
+  const moonRef = useRef<MoonSceneHandle>(null)
   const prefersReducedMotion = useReducedMotion()
   const [settings, setSettings] = useState<any>(null)
   useEffect(() => {
@@ -437,110 +487,10 @@ function Home() {
   }, [])
   useEffect(() => {
     const page = pageRef.current
-    if (prefersReducedMotion || !page) return
-    gsap.registerPlugin(ScrollTrigger)
-    const lenis = new Lenis({ duration: 1.05, smoothWheel: true, wheelMultiplier: .9, anchors: true })
-    lenis.on('scroll', ScrollTrigger.update)
-    let frame = 0
-    const raf = (time: number) => {
-      lenis.raf(time)
-      frame = requestAnimationFrame(raf)
-    }
-    frame = requestAnimationFrame(raf)
-    const context = gsap.context(() => {
-      gsap.from('.hero-overline', { y: 14, opacity: 0, duration: .7, delay: .12, ease: 'power3.out' })
-      gsap.from('.hero-intro, .hero-actions, .event-meta', { y: 20, opacity: 0, duration: .7, stagger: .12, delay: .55, ease: 'power3.out' })
-      gsap.fromTo('.moon-scene', { y: 18, opacity: 0, scale: .96 }, { y: 0, opacity: 1, scale: 1, duration: 1.25, delay: .25, ease: 'power3.out' })
-      const hero = page.querySelector<HTMLElement>('.hero-section')
-      if (!hero) return
-      const isMobile = window.matchMedia('(max-width: 760px)').matches
-      const viewportWidth = document.documentElement.clientWidth
-      const moonSize = Math.min(viewportWidth * (isMobile ? .78 : .36), isMobile ? 300 : 390)
-      const moonRightLeft = viewportWidth * .96 - moonSize
-      const introScrollDistance = () => window.innerHeight * .65
-      const intro = gsap.timeline({
-        scrollTrigger: {
-          trigger: hero,
-          start: 'top top',
-          end: () => `+=${introScrollDistance()}`,
-          pin: true,
-          pinSpacing: true,
-          anticipatePin: 1,
-          scrub: .6,
-          invalidateOnRefresh: true,
-          snap: {
-            snapTo: (progress, trigger) => {
-              if (trigger?.direction === -1) return progress > .58 ? .58 : 0
-              return progress < .6 ? .58 : 1.16
-            },
-            duration: { min: .15, max: .45 },
-            delay: .1,
-            ease: 'power1.inOut'
-          }
-        }
-      })
-      intro.addLabel('start', 0)
-      intro.fromTo('.moon-emergence-title', { autoAlpha: 0 }, { autoAlpha: 1, duration: .01 }, .04)
-      intro.fromTo('.moon-emergence-title strong', {
-        yPercent: 110, autoAlpha: 0, filter: 'blur(9px)', clipPath: 'inset(0 100% 0 0)'
-      }, {
-        yPercent: 0, autoAlpha: 1, filter: 'blur(0px)', clipPath: 'inset(0 0% 0 0)',
-        duration: .26, stagger: .08, ease: 'power4.out'
-      }, .04)
-      intro.addLabel('name', .58)
-      intro.to('.moon-emergence-title', {
-        left: '50%', xPercent: -50, top: '30vh', scale: .92,
-        duration: .42, ease: 'power3.inOut'
-      }, .58)
-      intro.to('.moon-journey', {
-        scale: .16, left: moonRightLeft, xPercent: 0, top: isMobile ? '54vh' : '34vh',
-        duration: .3, ease: 'power3.inOut'
-      }, .58)
-      intro.addLabel('moon', .88)
-      intro.to('.moon-journey', {
-        scale: .1, top: isMobile ? '62vh' : '58vh', opacity: .94,
-        duration: .12, ease: 'power2.out'
-      }, .88)
-      intro.addLabel('release', 1)
-      gsap.fromTo('.moon-journey', {
-        scale: .1, top: isMobile ? '62vh' : '58vh', left: moonRightLeft, xPercent: 0, opacity: .94
-      }, {
-        scale: .07, top: '78vh', opacity: .2, immediateRender: false, ease: 'none',
-        scrollTrigger: {
-          trigger: page,
-          start: introScrollDistance,
-          end: 'bottom bottom',
-          scrub: true,
-          invalidateOnRefresh: true
-        }
-      })
-      gsap.utils.toArray<HTMLElement>('.reveal-up').forEach(element => {
-        gsap.from(element, {
-          y: 30, opacity: 0, duration: .8, ease: 'power3.out',
-          scrollTrigger: { trigger: element, start: 'top 86%', toggleActions: 'play none none reverse' }
-        })
-      })
-      gsap.fromTo('.timeline-rule', { scaleX: 0 }, {
-        scaleX: 1, duration: 1.25, ease: 'power2.out',
-        scrollTrigger: { trigger: '.timeline-track', start: 'top 78%', once: true }
-      })
-      const progress = page.querySelector<HTMLElement>('.scroll-progress-fill')
-      if (progress) {
-        gsap.set(progress, { scaleX: 0, transformOrigin: 'left center' })
-        ScrollTrigger.create({
-          trigger: page,
-          start: 'top top',
-          end: 'bottom bottom',
-          onUpdate: self => gsap.set(progress, { scaleX: self.progress })
-        })
-      }
-    }, page)
-    ScrollTrigger.refresh()
-    return () => {
-      cancelAnimationFrame(frame)
-      lenis.destroy()
-      context.revert()
-    }
+    if (!page) return
+    return mountSpaceJourney(page, {
+      onProgress: progress => moonRef.current?.setJourneyProgress(progress)
+    })
   }, [prefersReducedMotion])
   const faqs = [
     ['Who can participate?', 'Eligibility details will be announced by the organizing team.'],
@@ -563,13 +513,23 @@ function Home() {
   return (
     <div className="makers-site" ref={pageRef}>
       <div className="scroll-progress" aria-hidden="true"><span className="scroll-progress-fill" /></div>
-      <MoonJourney />
+      <NightSky />
+      <div className="moon-journey" aria-hidden="true">
+        <div className="moon-pointer">
+          <div className="moon-drift">
+            <div className="moon-glow" />
+            <Suspense fallback={<div className="moon-3d-stage"><img className="moon-fallback" src="/moon.svg" alt="" /></div>}>
+              <MoonSphere ref={moonRef} reducedMotion={Boolean(prefersReducedMotion)} />
+            </Suspense>
+          </div>
+        </div>
+      </div>
+      <MoonEmergence />
       <CustomCursor />
       <PublicNav />
       <main>
         <section className="hero-section hero-editorial" id="home">
-          <NightSky />
-          <MoonEmergence />
+          <HeroAtmosphere />
           <div className="hero-topline"><span className="hero-overline">FOSS CLUB CEPERUMON PRESENTS</span><span>HARDWARE × SOFTWARE · KERALA, INDIA</span></div>
           <div className="hero-layout">
             <div className="hero-copy">
@@ -588,7 +548,8 @@ function Home() {
           </div>
           <div className="hero-bottomline"><span>OPEN BY DESIGN</span><span>01 — 06 / THE MAKER MINDSET</span><span>SCROLL TO DISCOVER ↓</span></div>
         </section>
-        <section className="section about about-editorial" id="about">
+        <section className="section about about-editorial journey-scene" id="about">
+          <div className="scene-drift">
           <div className="section-label reveal-up">01 / A DIFFERENT KIND OF NIGHT</div>
           <div className="about-grid">
             <h2 className="reveal-up">MORE THAN<br />JUST A<br /><span>HACKATHON.</span></h2>
@@ -598,8 +559,10 @@ function Home() {
               <div className="about-stamp"><span>MAKER&apos;SNIGHT</span><strong>THINK<br />IN PUBLIC.</strong><small>CEP · 2026</small></div>
             </div>
           </div>
+          </div>
         </section>
-        <section className="section experience experience-editorial" id="experience">
+        <section className="section experience experience-editorial journey-scene" id="experience">
+          <div className="scene-drift">
           <div className="section-label reveal-up">02 / THE MAKER MINDSET</div>
           <div className="experience-heading reveal-up"><h2>IDEAS ARE JUST<br /><span>THE BEGINNING.</span></h2><p>From a first sketch to the first spark of a working prototype — there is more than one way to make an impact.</p></div>
           <div className="experience-layout">
@@ -616,25 +579,33 @@ function Home() {
               <span className="object-node node-1" /><span className="object-node node-2" /><span className="object-node node-3" />
             </div>
           </div>
+          </div>
         </section>
         <HowItWorks />
-        <section className="section organizers-section">
+        <section className="section organizers-section journey-scene">
+          <div className="scene-drift">
           <div className="section-label reveal-up">04 / THE PEOPLE BEHIND IT</div>
           <div className="organizers-heading reveal-up"><h2>Built by a community<br /><span>that believes in building.</span></h2><p>Maker&apos;sNight is organized by FOSS Club CEPerumon, in collaboration with the campus innovation ecosystem.</p></div>
           <div className="organizer-lockup reveal-up">
             <div className="organizer-primary"><div className="organizer-mark"><CircuitBoard size={25} /></div><div><small>ORGANIZED BY</small><h3>FOSS Club <span>CEPerumon</span></h3></div></div>
             <div className="organizer-collabs"><small>IN COLLABORATION WITH</small><div><span className="partner-mark">IIC</span><strong>IIC CEP</strong><i>×</i><span className="partner-mark">ED</span><strong>ED CEP</strong></div></div>
           </div>
+          </div>
         </section>
         <EventTimeline />
-        <section className="section faq faq-editorial" id="faq">
+        <section className="section faq faq-editorial journey-scene" id="faq">
+          <div className="scene-drift">
           <div className="faq-heading reveal-up"><div><div className="section-label">06 / GOOD TO KNOW</div><h2>Questions,<br /><span>answered.</span></h2></div><p>Still curious? We&apos;re happy to help.<br /><a href="mailto:fossceprn@gmail.com">Contact the organizing team <ArrowUpRight size={15} /></a></p></div>
           <div className="faq-list">{faqs.map(([q,a]) => <MotionFaqItem key={q} question={q} answer={a} />)}</div>
+          </div>
         </section>
-        <section className="final-cta">
+        <section className="final-cta journey-scene">
+          <div className="destination-aura" aria-hidden="true" />
+          <div className="scene-drift">
           <div className="cta-topline"><span>YOUR NEXT BIG THING STARTS HERE</span><span>MAKER&apos;SNIGHT / 2026</span></div>
           <h2 className="reveal-up">YOUR IDEA.<br />YOUR TEAM.<br /><span>YOUR NIGHT.</span></h2>
-          <div className="cta-bottom"><p>Think Beyond. Build Together. Make It Real.</p><MagneticLink to="/register">Register Now <ArrowUpRight size={17} /></MagneticLink></div>
+          <div className="cta-bottom reveal-up"><p>Think Beyond. Build Together. Make It Real.</p><MagneticLink to="/register">Register Now <ArrowUpRight size={17} /></MagneticLink></div>
+          </div>
         </section>
       </main>
       <footer className="site-footer" id="contact">
@@ -1035,7 +1006,8 @@ function AdminStudents() {
   const [search,setSearch]=useState('')
   useEffect(()=>{ if(supabase) supabase.from('profiles').select('*').eq('role','student').order('created_at',{ascending:false}).then(({data})=>setStudents(data||[])) },[])
   const filtered=students.filter(s=>`${s.full_name} ${s.email} ${s.department||''}`.toLowerCase().includes(search.toLowerCase()))
-  function exportStudents(){
+  async function exportStudents(){
+    const XLSX = await import('xlsx')
     const ws=XLSX.utils.json_to_sheet(filtered)
     const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Students')
     XLSX.writeFile(wb,'makersnight-registered-students.xlsx')
@@ -1080,6 +1052,7 @@ function AdminReports() {
     let rows:any[]=[]
     if(kind==='students'){const r=await supabase.from('profiles').select('*').eq('role','student');rows=r.data||[]}
     else {let q=supabase.from('idea_submissions').select('*, profiles(full_name,email,department,college_name,phone)'); if(kind==='shortlisted')q=q.eq('status','Shortlisted'); if(kind==='pending')q=q.in('status',['Submitted','Submission Pending']); if(kind==='not-selected')q=q.eq('status','Not Selected'); const r=await q;rows=(r.data||[]).map((r:any)=>({...r,student_name:r.profiles?.full_name,gmail:r.profiles?.email,department:r.profiles?.department,college:r.profiles?.college_name,phone:r.profiles?.phone}))}
+    const XLSX = await import('xlsx')
     const ws=XLSX.utils.json_to_sheet(rows);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Maker\'sNight');XLSX.writeFile(wb,`makersnight-${kind}.xlsx`)
   }
   const options=['students','all-submissions','shortlisted','pending','not-selected','complete']
