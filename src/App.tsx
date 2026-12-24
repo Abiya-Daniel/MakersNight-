@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { gsap } from 'gsap'
 import { mountSpaceJourney } from './spaceJourney'
 import type { MoonSceneHandle } from './MoonSphere'
 import {
-  ArrowRight, ArrowDown, ArrowUpRight, Bell, CircuitBoard, Cpu, Download, ExternalLink,
+  ArrowRight, ArrowDown, ArrowUpRight, Bell, CircuitBoard, Cpu, Download, ExternalLink, Home as HomeIcon,
   LayoutDashboard, LogOut, Menu, Megaphone, Send, Settings, Trophy,
   UserRound, Users, X, CheckCircle2, ClipboardCheck, MessageSquare,
   Eye, EyeOff, Search, Radio, Wrench, Lightbulb, Layers3, Plus, Trash2
@@ -16,6 +16,7 @@ import './home.css'
 import './dark-theme.css'
 import './moonlight.css'
 import './cinematic.css'
+import './workspace.css'
 
 const MoonSphere = lazy(() => import('./MoonSphere'))
 
@@ -25,6 +26,9 @@ type Profile = {
   created_at?: string
 }
 type TeamMember = { full_name: string; email: string }
+type RecentApplication = Pick<Submission, 'id' | 'application_id' | 'project_title' | 'status'> & {
+  profiles?: Pick<Profile, 'full_name'>
+}
 type Submission = {
   id: string; application_id?: string; user_id: string; project_title?: string;
   problem_description?: string; problem_importance?: string; proposed_solution?: string;
@@ -94,7 +98,7 @@ function useSession() {
 
 function SetupBanner() {
   if (isSupabaseConfigured) return null
-  return <div className="setup-banner">Demo mode — Supabase is not configured</div>
+  return <div className="setup-banner">Demo mode — configure Supabase in your deployment and redeploy</div>
 }
 
 function Logo({ compact = false }: { compact?: boolean }) {
@@ -143,13 +147,22 @@ function HelpPage() {
 
 function AdminDashboard() {
   const [stats,setStats]=useState({students:0,submissions:0,underReview:0,revision:0,shortlisted:0,notSelected:0,pending:0})
+  const [recent,setRecent]=useState<RecentApplication[]>([])
   useEffect(()=>{
     if(!supabase)return
     Promise.all([
       supabase.from('profiles').select('id',{count:'exact',head:true}).eq('role','student'),
-      supabase.from('idea_submissions').select('id,status')
-    ]).then(([students,submissions])=>{
+      supabase.from('idea_submissions').select('id,status'),
+      supabase.from('idea_submissions').select('id,application_id,project_title,status,submitted_at,updated_at,profiles(full_name)').order('updated_at',{ascending:false}).limit(5)
+    ]).then(([students,submissions,latest])=>{
       const rows=submissions.data||[]
+      setRecent((latest.data||[]).map(item=>({
+        id:item.id,
+        application_id:item.application_id,
+        project_title:item.project_title,
+        status:item.status,
+        profiles:Array.isArray(item.profiles)?item.profiles[0]:item.profiles
+      })))
       setStats({
         students:students.count||0,submissions:rows.length,pending:rows.filter(r=>r.status==='Submitted'||r.status==='Submission Pending').length,
         underReview:rows.filter(r=>r.status==='Under Review').length,revision:rows.filter(r=>r.status==='Revision Requested').length,
@@ -157,19 +170,20 @@ function AdminDashboard() {
       })
     })
   },[])
-  return <div><div className="welcome-row"><div><span className="overline">ADMINISTRATION</span><h1>Event overview</h1><p>Live application statistics</p></div></div><div className="admin-stat-grid">
+  return <div className="admin-dashboard"><div className="welcome-row"><div><span className="overline">ADMINISTRATION</span><h1>Event overview</h1><p>Live application statistics</p></div><div className="dashboard-actions"><Link className="button outline" to="/admin/settings"><Settings size={16}/>Event settings</Link><Link className="button primary" to="/admin/submissions">Review applications<ArrowRight size={16}/></Link></div></div><div className="admin-stat-grid">
     {[
-      {label:'Total Registered Students',value:stats.students,Icon:Users},{label:'Total Idea Submissions',value:stats.submissions,Icon:Send},
-      {label:'Pending Reviews',value:stats.pending,Icon:ClipboardCheck},{label:'Under Review',value:stats.underReview,Icon:Eye},
-      {label:'Shortlisted',value:stats.shortlisted,Icon:Trophy},{label:'Revision Requested',value:stats.revision,Icon:MessageSquare},
-      {label:'Not Selected',value:stats.notSelected,Icon:X}
-    ].map(({label,value,Icon})=><div className="admin-stat" key={label}><Icon/><span>{label}</span><strong>{value}</strong></div>)}
-  </div></div>
+      {label:'Total Registered Students',value:stats.students,Icon:Users,href:'/admin/students'},{label:'Total Idea Submissions',value:stats.submissions,Icon:Send,href:'/admin/submissions'},
+      {label:'Pending Reviews',value:stats.pending,Icon:ClipboardCheck,href:'/admin/submissions'},{label:'Under Review',value:stats.underReview,Icon:Eye,href:'/admin/submissions'},
+      {label:'Shortlisted',value:stats.shortlisted,Icon:Trophy,href:'/admin/shortlisted'},{label:'Revision Requested',value:stats.revision,Icon:MessageSquare,href:'/admin/submissions'},
+      {label:'Not Selected',value:stats.notSelected,Icon:X,href:'/admin/submissions'}
+    ].map(({label,value,Icon,href})=><Link className="admin-stat" to={href} key={label}><Icon/><span>{label}</span><strong>{value}</strong><ArrowUpRight className="stat-link-icon" size={16}/></Link>)}
+  </div><section className="panel recent-applications"><div className="panel-head"><div><span className="overline">LATEST ACTIVITY</span><h2>Recent applications</h2></div><Link className="table-action" to="/admin/submissions">View all <ArrowRight size={15}/></Link></div>{recent.length?<div className="recent-list">{recent.map(item=><Link className="recent-row" to="/admin/submissions" key={item.id}><span className="recent-avatar">{item.profiles?.full_name?.[0]?.toUpperCase()||'M'}</span><span className="recent-copy"><strong>{item.project_title||'Untitled idea'}</strong><small>{item.profiles?.full_name||'Participant'} · {item.application_id||'Draft'}</small></span><StatusBadge status={item.status}/><ArrowUpRight className="recent-arrow" size={16}/></Link>)}</div>:<div className="empty-state"><ClipboardCheck/><h3>No applications yet</h3><p>New participant submissions will appear here.</p></div>}</section></div>
 }
 
-function PublicNav() {
+function PublicNav({ session, profile }: { session: any; profile: Profile | null }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const portalPath = profile?.role === 'admin' ? '/admin' : '/dashboard'
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 24)
     window.addEventListener('scroll', handleScroll, { passive: true })
@@ -185,8 +199,9 @@ function PublicNav() {
           <a href="#experience">Experience</a>
           <a href="#timeline">Timeline</a>
           <a href="#faq">FAQ</a>
-          <Link className="button ghost" to="/login">Login</Link>
-          <Link className="button primary nav-register" to="/register">Register Now <ArrowUpRight size={15} /></Link>
+          {session
+            ? <Link className="button primary nav-register" to={portalPath}>Your portal <ArrowUpRight size={15} /></Link>
+            : <><Link className="button ghost" to="/login">Login</Link><Link className="button primary nav-register" to="/register">Register Now <ArrowUpRight size={15} /></Link></>}
         </nav>
         <button className="icon-button mobile-menu" onClick={() => setOpen(!open)} aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open}>
           {open ? <X /> : <Menu />}
@@ -198,8 +213,9 @@ function PublicNav() {
           <a href="#experience" onClick={() => setOpen(false)}>Experience <ArrowUpRight size={15} /></a>
           <a href="#timeline" onClick={() => setOpen(false)}>Timeline <ArrowUpRight size={15} /></a>
           <a href="#faq" onClick={() => setOpen(false)}>FAQ <ArrowUpRight size={15} /></a>
-          <Link to="/login" onClick={() => setOpen(false)}>Login <ArrowUpRight size={15} /></Link>
-          <Link className="button primary" to="/register" onClick={() => setOpen(false)}>Register Now <ArrowUpRight size={15} /></Link>
+          {session
+            ? <Link className="button primary" to={portalPath} onClick={() => setOpen(false)}>Your portal <ArrowUpRight size={15} /></Link>
+            : <><Link to="/login" onClick={() => setOpen(false)}>Login <ArrowUpRight size={15} /></Link><Link className="button primary" to="/register" onClick={() => setOpen(false)}>Register Now <ArrowUpRight size={15} /></Link></>}
         </motion.nav>}
       </AnimatePresence>
     </header>
@@ -480,11 +496,12 @@ function EventTimeline() {
   )
 }
 
-function Home() {
+function Home({ session, profile }: { session: any; profile: Profile | null }) {
   const pageRef = useRef<HTMLDivElement>(null)
   const moonRef = useRef<MoonSceneHandle>(null)
   const prefersReducedMotion = useReducedMotion()
   const [settings, setSettings] = useState<any>(null)
+  const portalPath = profile?.role === 'admin' ? '/admin' : '/dashboard'
   useEffect(() => {
     if (supabase) supabase.from('event_settings').select('*').limit(1).single().then(({ data }) => setSettings(data))
   }, [])
@@ -529,7 +546,7 @@ function Home() {
       </div>
       <MoonEmergence />
       <CustomCursor />
-      <PublicNav />
+      <PublicNav session={session} profile={profile} />
       <main>
         <section className="hero-section hero-editorial" id="home">
           <HeroAtmosphere />
@@ -539,7 +556,7 @@ function Home() {
               <p className="hero-motto">THINK BEYOND.<br />BUILD TOGETHER.<br /><span>MAKE IT REAL.</span></p>
               <p className="hero-intro">A Hardware × Software Innovation Hackathon.<br />A meeting point for curious minds, thoughtful engineering and ideas ready to become real.</p>
               <div className="hero-actions">
-                <MagneticLink to="/register">Register Now <ArrowUpRight size={17} /></MagneticLink>
+                <MagneticLink to={session ? portalPath : '/register'}>{session ? 'Open your portal' : 'Register Now'} <ArrowUpRight size={17} /></MagneticLink>
                 <a className="hero-scroll-link" href="#about"><span>SCROLL TO EXPLORE</span><ArrowDown size={16} /></a>
               </div>
               <div className="event-meta">
@@ -607,7 +624,7 @@ function Home() {
           <div className="scene-drift">
           <div className="cta-topline"><span>YOUR NEXT BIG THING STARTS HERE</span><span>MAKER&apos;SNIGHT / 2026</span></div>
           <h2 className="reveal-up">YOUR IDEA.<br />YOUR TEAM.<br /><span>YOUR NIGHT.</span></h2>
-          <div className="cta-bottom reveal-up"><p>Think Beyond. Build Together. Make It Real.</p><MagneticLink to="/register">Register Now <ArrowUpRight size={17} /></MagneticLink></div>
+          <div className="cta-bottom reveal-up"><p>Think Beyond. Build Together. Make It Real.</p><MagneticLink to={session ? portalPath : '/register'}>{session ? 'Open your portal' : 'Register Now'} <ArrowUpRight size={17} /></MagneticLink></div>
           </div>
         </section>
       </main>
@@ -733,9 +750,10 @@ function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         {mode === 'login' && !isSupabaseConfigured && (
           <div className="demo-credentials">
             <div>
-              <strong>Demo access</strong>
+              <strong>Demo mode only — real accounts cannot sign in</strong>
               <span>Student: student@example.com</span>
               <small>Password: MakersNight2026</small>
+              <small>To enable real login, set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in your hosting provider’s build environment, then redeploy.</small>
             </div>
             <button type="button" onClick={() => fillDemo('student@example.com', 'MakersNight2026')}>Use demo</button>
           </div>
@@ -782,18 +800,19 @@ function PortalShell({ profile, title, children, admin = false }: {
     {label:'Overview',href:'/dashboard',Icon:LayoutDashboard},{label:'My Profile',href:'/dashboard/profile',Icon:UserRound},{label:'Submit Idea',href:'/dashboard/submit',Icon:Send},
     {label:'My Submission',href:'/dashboard/submission',Icon:ClipboardCheck},{label:'Announcements',href:'/dashboard/announcements',Icon:Megaphone},{label:'Help & Support',href:'/dashboard/help',Icon:MessageSquare}
   ]
+  const homeItem = {label:'Event home',href:'/',Icon:HomeIcon}
   return (
     <div className="portal">
       <aside className={mobile ? 'sidebar open' : 'sidebar'}>
         <div className="sidebar-head"><Logo compact /><button onClick={() => setMobile(false)}><X /></button></div>
-        <nav>{items.map(({label,href,Icon}) => <Link key={href} to={href} onClick={() => setMobile(false)}><Icon size={18} /><span>{label}</span></Link>)}</nav>
+        <nav>{[homeItem,...items].map(({label,href,Icon}) => <NavLink key={href} to={href} end={href==='/'} onClick={() => setMobile(false)}><Icon size={18} /><span>{label}</span></NavLink>)}</nav>
         <button className="sidebar-logout" onClick={logout}><LogOut size={18} />Logout</button>
       </aside>
       <div className="portal-main">
         <header className="portal-header">
           <button className="icon-button" onClick={() => setMobile(true)} aria-label="Open menu"><Menu /></button>
           <h2>{title}</h2>
-          <div className="portal-actions"><button className="icon-button" aria-label="Notifications"><Bell size={19} /></button><div className="avatar">{profile?.full_name?.[0]?.toUpperCase() || 'M'}<span>{profile?.full_name || 'Student'}</span></div></div>
+          <div className="portal-actions"><Link className="icon-button" aria-label="View announcements" title="View announcements" to={admin?'/admin/announcements':'/dashboard/announcements'}><Bell size={19} /></Link><div className="avatar"><span className="avatar-mark">{profile?.full_name?.[0]?.toUpperCase() || 'M'}</span><span>{profile?.full_name || 'Participant'}</span></div></div>
         </header>
         <main className="portal-content">{children}</main>
       </div>
@@ -837,6 +856,7 @@ function StudentDashboard({ session, profile }: { session: any; profile: Profile
         <div className="progress-track"><i style={{ width: submission?.submitted_at ? '100%' : submission ? '60%' : '25%' }} /></div>
         <div className="progress-steps"><span className="done">Register</span><span className={submission ? 'done' : ''}>Draft</span><span className={submission?.submitted_at ? 'done' : ''}>Submit</span><span className={submission?.status && submission.status !== 'Submitted' ? 'done' : ''}>Review</span></div>
       </div>
+      <div className="participant-shortcuts"><Link className="participant-shortcut" to="/dashboard/profile"><UserRound/><span><strong>Complete your profile</strong><small>Keep your participant details up to date</small></span><ArrowUpRight/></Link><Link className="participant-shortcut" to="/dashboard/help"><MessageSquare/><span><strong>Need a hand?</strong><small>Get help with your application</small></span><ArrowUpRight/></Link></div>
       <section className="panel">
         <div className="panel-head"><div><span className="overline">LATEST UPDATE</span><h2>Announcements</h2></div></div>
         {announcements.length ? <div className="announcement-list">{announcements.map(a => <article key={a.id}>{a.important && <span className="important">IMPORTANT</span>}<h3>{a.title}</h3><p>{a.message}</p><small>{new Date(a.created_at).toLocaleDateString()}</small></article>)}</div> : <div className="empty-state"><Megaphone /><h3>No announcements yet</h3><p>Published updates from the organizers will appear here.</p></div>}
@@ -1127,7 +1147,7 @@ function App() {
   const studentAllowed=session&&profile?.role==='student'
   const adminAllowed=session&&profile?.role==='admin'
   return <BrowserRouter><SetupBanner/><Routes>
-    <Route path="/" element={<Home/>}/>
+    <Route path="/" element={<Home session={session} profile={profile}/>}/>
     <Route path="/login" element={<AuthPage mode="login"/>}/>
     <Route path="/register" element={<AuthPage mode="register"/>}/>
     <Route path="/dashboard" element={studentAllowed?<PortalShell session={session} profile={profile} title="Overview"><StudentDashboard session={session} profile={profile}/></PortalShell>:<Navigate to="/login"/>}/>

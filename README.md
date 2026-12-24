@@ -22,4 +22,10 @@ Production-oriented React + TypeScript + Tailwind CSS platform for FOSS Club CEP
    npm run dev
    ```
 
+## Deployment
+
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as build environment variables in your hosting provider, then trigger a new deployment. Vite embeds these values during the build, so setting them only at runtime or adding them after deployment will not enable authentication in the already-built site. `VITE_SUPABASE_ANON_KEY` is also accepted as a key-name compatibility fallback.
+
+The included `vercel.json` rewrites direct requests to client-side routes to the Vite app, so URLs such as `/admin` and `/dashboard` work after refresh. Portal navigation back to the event home is an in-app route and does not sign out the current user.
+
 Never place a Supabase service-role key in frontend environment variables or source files.
