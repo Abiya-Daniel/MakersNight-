@@ -1,0 +1,441 @@
+.developer-journey {
+  position: relative;
+  min-height: max(660px, 100svh);
+  color: var(--mn-highlight);
+  background: var(--mn-primary);
+}
+
+.journey-stage {
+  position: relative;
+  width: 100%;
+  min-height: max(660px, 100svh);
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 74% 48%, color-mix(in srgb, var(--mn-surface) 44%, transparent) 0, transparent 40%),
+    linear-gradient(110deg, var(--mn-primary) 0%, var(--mn-secondary) 56%, var(--mn-primary) 100%);
+}
+
+.journey-atmosphere,
+.journey-atmosphere > div {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.journey-atmosphere {
+  z-index: 0;
+  overflow: hidden;
+}
+
+.atmosphere-beam {
+  opacity: .22;
+  background: linear-gradient(115deg, transparent 37%, color-mix(in srgb, var(--mn-highlight) 14%, transparent) 57%, transparent 76%);
+  transform: translateX(4%);
+  animation: beam-drift 12s ease-in-out infinite alternate;
+}
+
+.atmosphere-haze {
+  opacity: .3;
+  background: radial-gradient(ellipse at 72% 80%, color-mix(in srgb, var(--mn-accent) 20%, transparent), transparent 42%);
+  animation: haze-breathe 8s ease-in-out infinite alternate;
+}
+
+.atmosphere-grid {
+  opacity: .08;
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--mn-highlight) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--mn-highlight) 9%, transparent) 1px, transparent 1px);
+  background-position: center;
+  background-size: 80px 80px;
+  mask-image: linear-gradient(90deg, transparent 12%, var(--mn-primary) 84%);
+  animation: grid-drift 28s linear infinite;
+}
+
+.atmosphere-grid::after {
+  position: absolute;
+  inset: -35%;
+  content: "";
+  background: linear-gradient(110deg, transparent 46%, color-mix(in srgb, var(--mn-highlight) 7%, transparent) 50%, transparent 54%);
+  transform: translateX(-18%);
+  animation: light-sweep 15s ease-in-out infinite alternate;
+}
+
+.journey-copy {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: clamp(28px, 8.3vw, 132px);
+  width: min(43vw, 570px);
+  transform: translateY(-46%);
+}
+
+.journey-overline {
+  margin: 0 0 17px;
+  color: var(--mn-highlight);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: .19em;
+}
+
+.journey-title {
+  margin: 0;
+  color: var(--mn-highlight);
+  font: 700 clamp(78px, 8.8vw, 132px)/.79 "Space Grotesk", Inter, sans-serif;
+  letter-spacing: -.095em;
+  text-shadow: 0 14px 40px color-mix(in srgb, var(--mn-primary) 80%, transparent);
+}
+
+.journey-title .title-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.journey-title .title-letter {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+
+.journey-title .title-accent {
+  color: var(--mn-highlight);
+}
+
+.journey-title small {
+  display: inline-block;
+  margin-left: .5em;
+  color: var(--mn-accent);
+  font: 650 12px/1 Inter, sans-serif;
+  letter-spacing: .16em;
+  vertical-align: top;
+}
+
+.journey-description {
+  max-width: 420px;
+  margin: 25px 0 0;
+  color: var(--mn-highlight);
+  font-size: 19px;
+  line-height: 1.7;
+}
+
+.journey-meta {
+  display: flex;
+  gap: 34px;
+  margin-top: 24px;
+}
+
+.journey-meta > span {
+  display: grid;
+  max-width: 220px;
+  gap: 7px;
+  color: var(--mn-highlight);
+  font-size: 16px;
+}
+
+.journey-meta small {
+  color: var(--mn-accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+.journey-actions {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  margin-top: 27px;
+}
+
+.journey-register {
+  display: inline-flex;
+  min-height: 54px;
+  align-items: center;
+  gap: 16px;
+  padding: 0 22px;
+  border: 1px solid var(--mn-highlight);
+  border-radius: 5px;
+  color: var(--mn-primary);
+  background: var(--mn-surface);
+  font-size: 15px;
+  font-weight: 750;
+  text-decoration: none;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.journey-register:hover {
+  transform: translateY(-2px);
+  background: var(--mn-accent);
+}
+
+.journey-scroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--mn-highlight);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-decoration: none;
+}
+
+.journey-scroll svg {
+  color: var(--mn-highlight);
+  animation: scroll-nudge 1.6s ease-in-out infinite;
+}
+
+.developer-model-stage {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  width: min(63%, 960px);
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.developer-model-stage::before,
+.developer-model-stage::after {
+  position: absolute;
+  z-index: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.developer-model-stage::before {
+  inset: 4% 0 0;
+  background:
+    radial-gradient(ellipse at 52% 43%, color-mix(in srgb, var(--mn-surface) 33%, transparent) 0, transparent 39%),
+    radial-gradient(ellipse at 55% 78%, color-mix(in srgb, var(--mn-accent) 17%, transparent) 0, transparent 42%);
+}
+
+.developer-model-stage::after {
+  right: 7%;
+  bottom: 11%;
+  left: 10%;
+  height: 8%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--mn-primary) 88%, transparent) 0, color-mix(in srgb, var(--mn-primary) 53%, transparent) 42%, transparent 72%);
+  filter: blur(7px);
+}
+
+.developer-model-canvas {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.model-status {
+  position: absolute;
+  z-index: 3;
+  right: 16%;
+  bottom: 17%;
+  color: var(--mn-highlight);
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: .16em;
+}
+
+.model-status-error {
+  color: var(--mn-highlight);
+}
+
+.scene-caption {
+  position: absolute;
+  z-index: 3;
+  right: clamp(22px, 6vw, 86px);
+  bottom: 18%;
+  margin: 0;
+  color: var(--mn-accent);
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: .18em;
+  writing-mode: vertical-rl;
+}
+
+.journey-footer {
+  position: absolute;
+  z-index: 5;
+  right: clamp(24px, 5vw, 78px);
+  bottom: 29px;
+  left: clamp(24px, 5vw, 78px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--mn-accent);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .16em;
+}
+
+.journey-footer span:last-child {
+  color: var(--mn-highlight);
+}
+
+@keyframes beam-drift {
+  from { transform: translateX(4%) skewX(-5deg); opacity: .15; }
+  to { transform: translateX(-3%) skewX(4deg); opacity: .32; }
+}
+
+@keyframes haze-breathe {
+  from { opacity: .18; transform: scale(1); }
+  to { opacity: .38; transform: scale(1.08); }
+}
+
+@keyframes scroll-nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+@keyframes grid-drift {
+  to { background-position: 80px 80px; }
+}
+
+@keyframes light-sweep {
+  from { transform: translateX(-18%); opacity: .45; }
+  to { transform: translateX(18%); opacity: 1; }
+}
+
+@media (max-width: 900px) {
+  .journey-copy {
+    left: 7vw;
+    width: 50vw;
+  }
+
+  .journey-title {
+    font-size: clamp(62px, 10vw, 90px);
+  }
+
+  .developer-model-stage {
+    width: 67%;
+  }
+
+  .journey-description {
+    max-width: 360px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .developer-journey,
+  .journey-stage {
+    min-height: max(700px, 100svh);
+  }
+
+  .journey-stage {
+    background:
+      radial-gradient(ellipse at 75% 62%, color-mix(in srgb, var(--mn-surface) 44%, transparent) 0, transparent 46%),
+      linear-gradient(110deg, var(--mn-primary) 0%, var(--mn-secondary) 68%, var(--mn-primary) 100%);
+  }
+
+  .journey-copy {
+    top: 33%;
+    left: 22px;
+    width: calc(100% - 44px);
+    transform: translateY(-30%);
+  }
+
+  .journey-overline {
+    margin-bottom: 13px;
+    font-size: 8px;
+  }
+
+  .journey-title {
+    font-size: clamp(58px, 17vw, 86px);
+    line-height: .82;
+  }
+
+  .journey-title small {
+    font-size: 9px;
+  }
+
+  .journey-description {
+    max-width: 82%;
+    margin-top: 15px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .journey-meta {
+    gap: 22px;
+    margin-top: 14px;
+  }
+
+  .journey-meta > span {
+    max-width: 145px;
+    font-size: 10px;
+  }
+
+  .journey-actions {
+    gap: 18px;
+    margin-top: 18px;
+  }
+
+  .journey-register {
+    min-height: 42px;
+    gap: 9px;
+    padding-inline: 12px;
+    font-size: 10px;
+  }
+
+  .journey-scroll {
+    gap: 5px;
+    font-size: 7px;
+  }
+
+  .developer-model-stage {
+    top: auto;
+    right: -3%;
+    bottom: 0;
+    width: 86%;
+    height: 67%;
+    opacity: .9;
+  }
+
+  .model-status {
+    right: 17%;
+    bottom: 14%;
+    font-size: 7px;
+  }
+
+  .scene-caption {
+    right: 12px;
+    bottom: 22%;
+    font-size: 6px;
+  }
+
+  .journey-footer {
+    right: 18px;
+    bottom: 16px;
+    left: 18px;
+    font-size: 7px;
+    letter-spacing: .1em;
+  }
+
+  .journey-footer span:first-child {
+    max-width: 48%;
+  }
+
+  .journey-footer span:last-child {
+    max-width: 44%;
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-title .title-letter {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .atmosphere-beam,
+  .atmosphere-haze,
+  .atmosphere-grid,
+  .atmosphere-grid::after,
+  .journey-scroll svg {
+    animation: none;
+  }
+}

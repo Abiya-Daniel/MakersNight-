@@ -1,0 +1,7 @@
+Male Character in Suit by sthaarpit
+Source: https://sketchfab.com/3d-models/male-character-in-suit-14d3dd2000cf46cca34a4f5fc621ce74
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+License URL: https://creativecommons.org/licenses/by/4.0/
+
+Changes made: converted the provided USDZ to GLB for browser use and recolored the model as a dark silhouette.
+The source model contains a 60-joint rig but no animation clips; the website authors its seated idle and typing animations.

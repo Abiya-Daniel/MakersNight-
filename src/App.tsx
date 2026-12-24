@@ -1,11 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { gsap } from 'gsap'
-import { mountSpaceJourney } from './spaceJourney'
-import type { MoonSceneHandle } from './MoonSphere'
+import DeveloperJourney from './DeveloperJourney'
 import {
-  ArrowRight, ArrowDown, ArrowUpRight, Bell, CircuitBoard, Cpu, Download, ExternalLink, Home as HomeIcon,
+  ArrowRight, ArrowUpRight, Bell, CircuitBoard, Cpu, Download, ExternalLink, Home as HomeIcon,
   LayoutDashboard, LogOut, Menu, Megaphone, Send, Settings, Trophy,
   UserRound, Users, X, CheckCircle2, ClipboardCheck, MessageSquare,
   Eye, EyeOff, Search, Radio, Wrench, Lightbulb, Layers3, Plus, Trash2
@@ -17,8 +16,7 @@ import './dark-theme.css'
 import './moonlight.css'
 import './cinematic.css'
 import './workspace.css'
-
-const MoonSphere = lazy(() => import('./MoonSphere'))
+import './event-home.css'
 
 type Profile = {
   id: string; full_name: string; email: string; college_name?: string;
@@ -222,194 +220,40 @@ function PublicNav({ session, profile }: { session: any; profile: Profile | null
   )
 }
 
-function NightSky() {
-  const layers = [
-    { name: 'far', count: 44, offset: 13 },
-    { name: 'mid', count: 58, offset: 37 },
-    { name: 'near', count: 34, offset: 71 }
-  ]
-  return (
-    <div className="night-sky" aria-hidden="true">
-      <div className="space-veil" />
-      <div className="galaxy galaxy-one" />
-      <div className="galaxy galaxy-two" />
-      <div className="sky-nebula sky-nebula-one" />
-      <div className="sky-nebula sky-nebula-two" />
-      {layers.map(({ name, count, offset }) => (
-        <div className={`star-depth star-depth-${name}`} key={name}>
-          <div className="star-field">
-            {Array.from({ length: count }, (_, index) => (
-              <i
-                key={index}
-                className={`sky-star ${index % 13 === 0 ? 'sky-star-bright' : ''}`}
-                style={{
-                  left: `${(index * 37 + offset) % 100}%`,
-                  top: `${(index * 61 + offset * 3) % 100}%`,
-                  animationDelay: `-${((index * 17) % 90) / 10}s`
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      ))}
-      <svg className="constellation" viewBox="0 0 360 180">
-        <path d="M25 126 86 83 145 108 211 40 270 72 332 23" />
-        <g><circle cx="25" cy="126" r="2" /><circle cx="86" cy="83" r="2.5" /><circle cx="145" cy="108" r="2" /><circle cx="211" cy="40" r="3" /><circle cx="270" cy="72" r="2" /><circle cx="332" cy="23" r="2.5" /></g>
-      </svg>
-      <svg className="space-orbit" viewBox="0 0 1200 700">
-        <ellipse cx="600" cy="350" rx="520" ry="180" />
-        <ellipse cx="600" cy="350" rx="410" ry="270" />
-      </svg>
-      <span className="space-planet space-planet-one"><i /></span>
-      <span className="space-planet space-planet-two"><i /></span>
-      <span className="space-planet space-planet-three"><i /></span>
-      <span className="space-particle space-particle-one" />
-      <span className="space-particle space-particle-two" />
-      {Array.from({ length: 7 }, (_, index) => (
-        <span
-          key={index}
-          className="space-particle space-particle-fg"
-          style={{ left: `${(index * 13 + 9) % 90}%`, top: `${(index * 17 + 12) % 84}%` }}
-        />
-      ))}
-      <svg className="journey-circuit" viewBox="0 0 1200 280" aria-hidden="true">
-        <path d="M20 70 H240 L310 130 H560 L630 70 H980 L1040 130 H1180" />
-        <path d="M80 200 H360 L430 150 H700 L770 210 H1120" />
-        <path d="M310 130 V210 H520" />
-      </svg>
-      <div className="shooting-star" />
-    </div>
-  )
-}
-
-function HeroAtmosphere() {
-  return (
-    <div className="hero-atmosphere" aria-hidden="true">
-      <div className="sky-cloud sky-cloud-back" />
-      <div className="sky-cloud sky-cloud-front" />
-      <div className="sky-horizon" />
-    </div>
-  )
-}
-
-function MoonEmergence() {
-  return (
-    <div className="moon-emergence-title" aria-hidden="true">
-      <strong>MAKER&apos;S</strong>
-      <strong>NIGHT</strong>
-    </div>
-  )
-}
-
-function MoonVisual() {
-  return (
-    <div className="moon-scene" data-cursor="VIEW" role="img" aria-label="A luminous moon above a layer of drifting clouds">
-      <div className="moon-orbit moon-orbit-wide"><i /></div>
-      <div className="moon-orbit moon-orbit-inner"><i /></div>
-      <div className="moon-aura">
-        <div className="moon-ray moon-ray-one" />
-        <div className="moon-ray moon-ray-two" />
-      </div>
-      <div className="moon-cloud moon-cloud-back" />
-      <div className="moon-cloud moon-cloud-front" />
-      <span className="moon-satellite"><i /></span>
-    </div>
-  )
-}
-
 function CustomCursor() {
   const cursorRef = useRef<HTMLSpanElement>(null)
-  const trailRef = useRef<HTMLSpanElement>(null)
+
   useEffect(() => {
-    if (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return
     const cursor = cursorRef.current
-    const trail = trailRef.current
     const page = cursor?.closest<HTMLElement>('.makers-site')
-    if (!cursor || !trail || !page) return
-    document.body.classList.add('has-custom-cursor')
-    let frame = 0
-    let currentX = -40
-    let currentY = -40
-    let trailX = -40
-    let trailY = -40
-    let targetX = -40
-    let targetY = -40
-    let lastX = -40
-    let lastY = -40
+    if (!cursor || !page) return
+
+    page.classList.add('custom-pointer-active')
     const move = (event: PointerEvent) => {
-      targetX = event.clientX
-      targetY = event.clientY
+      page.classList.add('custom-pointer-visible')
       page.style.setProperty('--pointer-x', `${event.clientX}px`)
       page.style.setProperty('--pointer-y', `${event.clientY}px`)
-      const x = event.clientX / window.innerWidth - .5
-      const y = event.clientY / window.innerHeight - .5
-      page.style.setProperty('--pointer-nx', x.toFixed(4))
-      page.style.setProperty('--pointer-ny', y.toFixed(4))
-      page.style.setProperty('--moon-shift-x', `${x * 16}px`)
-      page.style.setProperty('--moon-shift-y', `${y * 12}px`)
-      page.style.setProperty('--stars-shift-x', `${x * -22}px`)
-      page.style.setProperty('--stars-shift-y', `${y * -14}px`)
-      page.style.setProperty('--dust-shift-x', `${x * 34}px`)
-      page.style.setProperty('--dust-shift-y', `${y * 26}px`)
-      page.style.setProperty('--cloud-shift-x', `${x * 12}px`)
-      page.style.setProperty('--cloud-shift-x-reverse', `${x * -12}px`)
-      page.style.setProperty('--particle-shift-x', `${x * 26}px`)
-      page.style.setProperty('--particle-shift-y', `${y * 22}px`)
-      const speed = Math.min(1, Math.hypot(event.clientX - lastX, event.clientY - lastY) / 90)
-      cursor.style.setProperty('--cursor-rotation', `${speed * 22}deg`)
-      lastX = event.clientX
-      lastY = event.clientY
-      if (!frame) frame = requestAnimationFrame(animate)
+      cursor.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0) translate(-50%, -50%)`
     }
-    const animate = () => {
-      currentX += (targetX - currentX) * .34
-      currentY += (targetY - currentY) * .34
-      trailX += (targetX - trailX) * .12
-      trailY += (targetY - trailY) * .12
-      cursor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`
-      trail.style.transform = `translate3d(${trailX}px, ${trailY}px, 0)`
-      if (Math.abs(targetX - currentX) + Math.abs(targetY - currentY) + Math.abs(targetX - trailX) + Math.abs(targetY - trailY) > .5) {
-        frame = requestAnimationFrame(animate)
-      } else {
-        frame = 0
-      }
+    const hover = (event: PointerEvent) => {
+      const target = event.type === 'pointerout' ? event.relatedTarget : event.target
+      const interactive = target instanceof Element && Boolean(target.closest('a, button'))
+      page.classList.toggle('custom-pointer-hover', interactive)
     }
-    const setCursorLabel = (event: PointerEvent) => {
-      const currentTarget = event.type === 'pointerout' ? event.relatedTarget : event.target
-      if (!(currentTarget instanceof Element)) {
-        cursor.dataset.label = ''
-        cursor.classList.remove('is-active')
-        return
-      }
-      const target = currentTarget.closest<HTMLElement>('[data-cursor], a, button')
-      const mode = target?.dataset.cursor ? 'view' : target?.matches('button, .button') ? 'button' : target ? 'link' : ''
-      cursor.dataset.label = target?.dataset.cursor || (mode === 'button' ? 'ENTER' : '')
-      cursor.dataset.mode = mode
-      cursor.classList.toggle('is-button', mode === 'button')
-      cursor.classList.toggle('is-view', mode === 'view')
-      cursor.classList.toggle('is-link', mode === 'link')
-      cursor.classList.toggle('is-active', Boolean(target))
-    }
+
     window.addEventListener('pointermove', move, { passive: true })
-    window.addEventListener('pointerover', setCursorLabel, { passive: true })
-    window.addEventListener('pointerout', setCursorLabel, { passive: true })
+    window.addEventListener('pointerover', hover, { passive: true })
+    window.addEventListener('pointerout', hover, { passive: true })
     return () => {
       window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerover', setCursorLabel)
-      window.removeEventListener('pointerout', setCursorLabel)
-      cancelAnimationFrame(frame)
-      document.body.classList.remove('has-custom-cursor')
+      window.removeEventListener('pointerover', hover)
+      window.removeEventListener('pointerout', hover)
+      page.classList.remove('custom-pointer-active', 'custom-pointer-hover', 'custom-pointer-visible')
     }
   }, [])
-  return (
-    <>
-      <span ref={trailRef} className="cursor-trail" aria-hidden="true" />
-      <span ref={cursorRef} className="custom-cursor" aria-hidden="true" data-label="">
-        <span className="cursor-crescent" />
-        <span className="cursor-stars"><i /><i /></span>
-      </span>
-    </>
-  )
+
+  return <span ref={cursorRef} className="custom-pointer" aria-hidden="true" />
 }
 
 function MotionFaqItem({ question, answer }: { question: string; answer: string }) {
@@ -497,21 +341,11 @@ function EventTimeline() {
 }
 
 function Home({ session, profile }: { session: any; profile: Profile | null }) {
-  const pageRef = useRef<HTMLDivElement>(null)
-  const moonRef = useRef<MoonSceneHandle>(null)
-  const prefersReducedMotion = useReducedMotion()
   const [settings, setSettings] = useState<any>(null)
   const portalPath = profile?.role === 'admin' ? '/admin' : '/dashboard'
   useEffect(() => {
     if (supabase) supabase.from('event_settings').select('*').limit(1).single().then(({ data }) => setSettings(data))
   }, [])
-  useEffect(() => {
-    const page = pageRef.current
-    if (!page) return
-    return mountSpaceJourney(page, {
-      onProgress: progress => moonRef.current?.setJourneyProgress(progress)
-    })
-  }, [prefersReducedMotion])
   const faqs = [
     ['Who can participate?', 'Eligibility details will be announced by the organizing team.'],
     ['Can students from different departments participate?', 'Maker’sNight brings together students across hardware, software and engineering. Team composition details are to be announced.'],
@@ -531,43 +365,16 @@ function Home({ session, profile }: { session: any; profile: Profile | null }) {
     { number: '06', title: 'Innovation & entrepreneurship', note: 'IMAGINE · VALIDATE · GROW', icon: ArrowUpRight, text: 'Explore how technical possibility can become lasting impact.' }
   ]
   return (
-    <div className="makers-site" ref={pageRef}>
-      <div className="scroll-progress" aria-hidden="true"><span className="scroll-progress-fill" /></div>
-      <NightSky />
-      <div className="moon-journey" aria-hidden="true">
-        <div className="moon-pointer">
-          <div className="moon-drift">
-            <div className="moon-glow" />
-            <Suspense fallback={<div className="moon-3d-stage"><img className="moon-fallback" src="/moon.svg" alt="" /></div>}>
-              <MoonSphere ref={moonRef} reducedMotion={Boolean(prefersReducedMotion)} />
-            </Suspense>
-          </div>
-        </div>
-      </div>
-      <MoonEmergence />
+    <div className="makers-site">
       <CustomCursor />
       <PublicNav session={session} profile={profile} />
       <main>
-        <section className="hero-section hero-editorial" id="home">
-          <HeroAtmosphere />
-          <div className="hero-topline"><span className="hero-overline">FOSS CLUB CEPERUMON PRESENTS</span><span>HARDWARE × SOFTWARE · KERALA, INDIA</span></div>
-          <div className="hero-layout">
-            <div className="hero-copy">
-              <p className="hero-motto">THINK BEYOND.<br />BUILD TOGETHER.<br /><span>MAKE IT REAL.</span></p>
-              <p className="hero-intro">A Hardware × Software Innovation Hackathon.<br />A meeting point for curious minds, thoughtful engineering and ideas ready to become real.</p>
-              <div className="hero-actions">
-                <MagneticLink to={session ? portalPath : '/register'}>{session ? 'Open your portal' : 'Register Now'} <ArrowUpRight size={17} /></MagneticLink>
-                <a className="hero-scroll-link" href="#about"><span>SCROLL TO EXPLORE</span><ArrowDown size={16} /></a>
-              </div>
-              <div className="event-meta">
-                <div><small>DATE</small><strong>{settings?.event_date || 'To Be Announced'}</strong></div>
-                <div><small>VENUE</small><strong>{settings?.event_venue || 'College of Engineering Perumon'}</strong></div>
-              </div>
-            </div>
-            <div className="hero-visual"><MoonVisual /></div>
-          </div>
-          <div className="hero-bottomline"><span>OPEN BY DESIGN</span><span>01 — 06 / THE MAKER MINDSET</span><span>SCROLL TO DISCOVER ↓</span></div>
-        </section>
+        <DeveloperJourney
+          ctaPath={session ? portalPath : '/register'}
+          ctaLabel={session ? 'Open your portal' : 'Register Now'}
+          eventDate={settings?.event_date || 'To Be Announced'}
+          venue={settings?.event_venue || 'College of Engineering Perumon'}
+        />
         <section className="section about about-editorial journey-scene" id="about">
           <div className="scene-drift">
           <div className="section-label reveal-up">01 / A DIFFERENT KIND OF NIGHT</div>
@@ -620,7 +427,6 @@ function Home({ session, profile }: { session: any; profile: Profile | null }) {
           </div>
         </section>
         <section className="final-cta journey-scene">
-          <div className="destination-aura" aria-hidden="true" />
           <div className="scene-drift">
           <div className="cta-topline"><span>YOUR NEXT BIG THING STARTS HERE</span><span>MAKER&apos;SNIGHT / 2026</span></div>
           <h2 className="reveal-up">YOUR IDEA.<br />YOUR TEAM.<br /><span>YOUR NIGHT.</span></h2>

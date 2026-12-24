@@ -1,6 +1,6 @@
 .makers-site {
   isolation: isolate;
-  background: #050711;
+  background: var(--mn-primary);
 }
 
 .night-sky {
@@ -10,8 +10,8 @@
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 68% 42%, rgba(35, 57, 98, .16), transparent 43%),
-    linear-gradient(180deg, #050711 0%, #070a16 58%, #050711 100%);
+    radial-gradient(ellipse at 68% 42%, color-mix(in srgb, var(--mn-surface) 16%, transparent), transparent 43%),
+    linear-gradient(180deg, var(--mn-primary) 0%, var(--mn-primary) 58%, var(--mn-primary) 100%);
 }
 
 .star-depth {
@@ -49,7 +49,7 @@
   width: 94%;
   height: 86%;
   fill: none;
-  stroke: rgba(165, 194, 242, .23);
+  stroke: color-mix(in srgb, var(--mn-highlight) 23%, transparent);
   stroke-width: .8;
   opacity: .08;
   transform-origin: center;
@@ -61,16 +61,16 @@
   display: block;
   width: 52px;
   height: 52px;
-  border: 1px solid rgba(187, 211, 250, .34);
+  border: 1px solid color-mix(in srgb, var(--mn-highlight) 34%, transparent);
   border-radius: 50%;
-  box-shadow: inset -12px -8px 20px rgba(4, 8, 20, .8), 0 0 24px rgba(113, 152, 213, .12);
+  box-shadow: inset -12px -8px 20px color-mix(in srgb, var(--mn-primary) 80%, transparent), 0 0 24px color-mix(in srgb, var(--mn-highlight) 12%, transparent);
   will-change: transform;
 }
 
 .space-planet i {
   position: absolute;
   inset: -7px -12px;
-  border: 1px solid rgba(164, 196, 246, .2);
+  border: 1px solid color-mix(in srgb, var(--mn-highlight) 20%, transparent);
   border-radius: 50%;
   transform: rotate(-24deg);
 }
@@ -78,7 +78,7 @@
 .space-planet-one {
   top: 20%;
   right: 15%;
-  background: radial-gradient(circle at 34% 30%, #9daec8, #394a68 38%, #11182a 74%);
+  background: radial-gradient(circle at 34% 30%, var(--mn-highlight), var(--mn-accent) 38%, var(--mn-secondary) 74%);
 }
 
 .space-planet-two {
@@ -87,7 +87,7 @@
   width: 27px;
   height: 27px;
   opacity: .68;
-  background: radial-gradient(circle at 32% 28%, #d2c8e8, #625c82 48%, #16162b 78%);
+  background: radial-gradient(circle at 32% 28%, var(--mn-highlight), var(--mn-accent) 48%, var(--mn-secondary) 78%);
 }
 
 .space-planet-two i { inset: -5px -9px }
@@ -97,8 +97,8 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #b6d7ff;
-  box-shadow: 0 0 13px 3px rgba(139, 199, 255, .34);
+  background: var(--mn-surface);
+  box-shadow: 0 0 13px 3px color-mix(in srgb, var(--mn-highlight) 34%, transparent);
   translate: var(--particle-shift-x, 0px) var(--particle-shift-y, 0px);
   transition: translate .6s ease-out;
   will-change: transform;
@@ -110,14 +110,14 @@
 .hero-section.hero-editorial {
   min-height: 100svh;
   background:
-    radial-gradient(ellipse at 68% 43%, rgba(83, 117, 177, .12), transparent 36%),
-    linear-gradient(180deg, rgba(5, 7, 17, .24), rgba(7, 10, 22, .58));
-  border-bottom-color: rgba(183, 207, 244, .12);
+    radial-gradient(ellipse at 68% 43%, color-mix(in srgb, var(--mn-highlight) 12%, transparent), transparent 36%),
+    linear-gradient(180deg, color-mix(in srgb, var(--mn-primary) 24%, transparent), color-mix(in srgb, var(--mn-primary) 58%, transparent));
+  border-bottom-color: color-mix(in srgb, var(--mn-highlight) 12%, transparent);
 }
 
 .hero-section.hero-editorial::before { opacity: .08 }
 .hero-topline, .hero-layout, .hero-bottomline { z-index: 2 }
-.hero-topline, .hero-bottomline { color: #a4b1c8 }
+.hero-topline, .hero-bottomline { color: var(--mn-highlight) }
 .hero-copy { z-index: 3 }
 
 .hero-atmosphere {
@@ -130,7 +130,7 @@
 
 .hero-atmosphere .sky-horizon {
   height: 22%;
-  background: linear-gradient(180deg, transparent, rgba(5, 7, 17, .46));
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--mn-primary) 46%, transparent));
 }
 
 .moon-journey {
@@ -144,7 +144,7 @@
   pointer-events: none;
   transform: translate3d(-50%, -50%, 0);
   transform-origin: center;
-  filter: drop-shadow(0 0 38px rgba(151, 183, 231, .26)) drop-shadow(0 22px 40px rgba(0, 0, 0, .35));
+  filter: drop-shadow(0 0 38px color-mix(in srgb, var(--mn-highlight) 26%, transparent)) drop-shadow(0 22px 40px color-mix(in srgb, var(--mn-primary) 35%, transparent));
   will-change: transform, opacity;
 }
 
@@ -154,7 +154,7 @@
   z-index: -1;
   inset: -22%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(185, 211, 255, .18), rgba(124, 168, 255, .08) 44%, transparent 72%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--mn-highlight) 18%, transparent), color-mix(in srgb, var(--mn-highlight) 8%, transparent) 44%, transparent 72%);
   filter: blur(16px);
 }
 
@@ -196,7 +196,7 @@
   display: grid;
   justify-items: center;
   text-align: center;
-  color: #e4ecfa;
+  color: var(--mn-highlight);
   white-space: nowrap;
   pointer-events: none;
   will-change: transform, opacity, filter;
@@ -208,7 +208,7 @@
   font-weight: 900;
   line-height: .82;
   letter-spacing: .015em;
-  text-shadow: 0 14px 36px rgba(0, 0, 0, .34);
+  text-shadow: 0 14px 36px color-mix(in srgb, var(--mn-primary) 34%, transparent);
 }
 
 .moon-scene { z-index: 1 }
@@ -230,59 +230,59 @@
 
 .about-editorial {
   background:
-    radial-gradient(ellipse at 12% 65%, rgba(124, 168, 255, .08), transparent 39%),
-    rgba(5, 7, 17, .76);
+    radial-gradient(ellipse at 12% 65%, color-mix(in srgb, var(--mn-highlight) 8%, transparent), transparent 39%),
+    color-mix(in srgb, var(--mn-primary) 76%, transparent);
 }
 
 .experience-editorial {
   background:
-    radial-gradient(ellipse at 80% 8%, rgba(167, 139, 250, .08), transparent 35%),
-    rgba(9, 13, 27, .84);
-  border-color: rgba(221, 231, 245, .1);
+    radial-gradient(ellipse at 80% 8%, color-mix(in srgb, var(--mn-highlight) 8%, transparent), transparent 35%),
+    color-mix(in srgb, var(--mn-primary) 84%, transparent);
+  border-color: color-mix(in srgb, var(--mn-highlight) 10%, transparent);
 }
 
 .experience-object {
   background:
-    radial-gradient(circle at 50% 48%, rgba(124, 168, 255, .14), transparent 43%),
-    linear-gradient(145deg, rgba(16, 26, 53, .95), rgba(7, 10, 22, .96));
-  border-color: rgba(221, 231, 245, .14);
+    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--mn-highlight) 14%, transparent), transparent 43%),
+    linear-gradient(145deg, color-mix(in srgb, var(--mn-secondary) 95%, transparent), color-mix(in srgb, var(--mn-primary) 96%, transparent));
+  border-color: color-mix(in srgb, var(--mn-highlight) 14%, transparent);
 }
 
 .object-grid {
   background-image:
-    linear-gradient(rgba(192, 210, 240, .07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(192, 210, 240, .07) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--mn-highlight) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--mn-highlight) 7%, transparent) 1px, transparent 1px);
 }
 
 .process-section {
-  background: radial-gradient(ellipse at 52% 65%, rgba(124, 168, 255, .07), transparent 46%), rgba(5, 7, 17, .82);
+  background: radial-gradient(ellipse at 52% 65%, color-mix(in srgb, var(--mn-highlight) 7%, transparent), transparent 46%), color-mix(in srgb, var(--mn-primary) 82%, transparent);
 }
 
 .organizers-section {
-  background: linear-gradient(130deg, rgba(9, 13, 27, .92), rgba(16, 26, 53, .82) 52%, rgba(9, 13, 27, .92));
-  border-color: rgba(221, 231, 245, .1);
+  background: linear-gradient(130deg, color-mix(in srgb, var(--mn-primary) 92%, transparent), color-mix(in srgb, var(--mn-secondary) 82%, transparent) 52%, color-mix(in srgb, var(--mn-primary) 92%, transparent));
+  border-color: color-mix(in srgb, var(--mn-highlight) 10%, transparent);
 }
 
 .timeline-section {
-  background: radial-gradient(ellipse at 20% 20%, rgba(124, 168, 255, .07), transparent 43%), rgba(5, 7, 17, .84);
+  background: radial-gradient(ellipse at 20% 20%, color-mix(in srgb, var(--mn-highlight) 7%, transparent), transparent 43%), color-mix(in srgb, var(--mn-primary) 84%, transparent);
 }
 
-.faq-editorial { background: rgba(9, 13, 27, .88) }
+.faq-editorial { background: color-mix(in srgb, var(--mn-primary) 88%, transparent) }
 
 .final-cta {
   background:
-    radial-gradient(ellipse at 72% 46%, rgba(124, 168, 255, .13), transparent 42%),
-    linear-gradient(120deg, rgba(9, 13, 27, .96), rgba(16, 26, 53, .95) 53%, rgba(9, 13, 27, .96));
+    radial-gradient(ellipse at 72% 46%, color-mix(in srgb, var(--mn-highlight) 13%, transparent), transparent 42%),
+    linear-gradient(120deg, color-mix(in srgb, var(--mn-primary) 96%, transparent), color-mix(in srgb, var(--mn-secondary) 95%, transparent) 53%, color-mix(in srgb, var(--mn-primary) 96%, transparent));
 }
 
 .final-cta::after {
-  color: rgba(124, 168, 255, .025);
-  text-shadow: 0 0 72px rgba(124, 168, 255, .08);
+  color: color-mix(in srgb, var(--mn-highlight) 3%, transparent);
+  text-shadow: 0 0 72px color-mix(in srgb, var(--mn-highlight) 8%, transparent);
 }
 
 .site-footer {
-  background: rgba(5, 7, 17, .97);
-  border-color: rgba(221, 231, 245, .12);
+  background: color-mix(in srgb, var(--mn-primary) 97%, transparent);
+  border-color: color-mix(in srgb, var(--mn-highlight) 12%, transparent);
 }
 
 .moon-pointer,
@@ -302,7 +302,7 @@
   position: absolute;
   inset: -18%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(186, 212, 255, .28), rgba(124, 168, 255, .08) 46%, transparent 72%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--mn-highlight) 28%, transparent), color-mix(in srgb, var(--mn-highlight) 8%, transparent) 46%, transparent 72%);
   filter: blur(10px);
   pointer-events: none;
 }
@@ -311,8 +311,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 50% 18%, rgba(18, 32, 64, 0), rgba(2, 4, 12, .78) 74%),
-    linear-gradient(180deg, rgba(3, 6, 16, .15), rgba(1, 3, 10, .82));
+    radial-gradient(ellipse at 50% 18%, transparent, color-mix(in srgb, var(--mn-primary) 78%, transparent) 74%),
+    linear-gradient(180deg, color-mix(in srgb, var(--mn-primary) 15%, transparent), color-mix(in srgb, var(--mn-primary) 82%, transparent));
   opacity: 0;
   pointer-events: none;
 }
@@ -332,7 +332,7 @@
   left: -10%;
   width: 42vw;
   height: 18vw;
-  background: radial-gradient(ellipse, rgba(92, 126, 196, .42), transparent 70%);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--mn-highlight) 42%, transparent), transparent 70%);
 }
 
 .galaxy-two {
@@ -340,7 +340,7 @@
   bottom: 14%;
   width: 30vw;
   height: 13vw;
-  background: radial-gradient(ellipse, rgba(132, 112, 186, .32), transparent 72%);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--mn-highlight) 32%, transparent), transparent 72%);
 }
 
 .star-depth-far .star-field {
@@ -361,7 +361,7 @@
   width: 18px;
   height: 18px;
   opacity: .72;
-  background: radial-gradient(circle at 32% 30%, #d5e4ff, #4d6288 46%, #10182c 78%);
+  background: radial-gradient(circle at 32% 30%, var(--mn-highlight), var(--mn-accent) 46%, var(--mn-secondary) 78%);
 }
 
 .space-planet {
@@ -390,7 +390,7 @@
 
 .journey-circuit path {
   fill: none;
-  stroke: rgba(168, 198, 245, .35);
+  stroke: color-mix(in srgb, var(--mn-highlight) 35%, transparent);
   stroke-width: 1.2;
 }
 
@@ -407,7 +407,7 @@
 
 .circuit-field path {
   fill: none;
-  stroke: rgba(166, 198, 246, .42);
+  stroke: color-mix(in srgb, var(--mn-highlight) 42%, transparent);
   stroke-width: 1.15;
   stroke-dasharray: 360;
   stroke-dashoffset: 360;
@@ -423,7 +423,7 @@
   width: min(78vw, 860px);
   aspect-ratio: 1.7;
   translate: -50% -50%;
-  background: radial-gradient(ellipse, rgba(140, 176, 245, .22), rgba(124, 168, 255, .06) 42%, transparent 72%);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--mn-highlight) 22%, transparent), color-mix(in srgb, var(--mn-highlight) 6%, transparent) 42%, transparent 72%);
   filter: blur(12px);
   pointer-events: none;
   opacity: 0;
@@ -448,16 +448,16 @@
   min-width: 0;
 }
 
-.experience-row:hover { background: rgba(124, 168, 255, .06) }
+.experience-row:hover { background: color-mix(in srgb, var(--mn-highlight) 6%, transparent) }
 .experience-row, .process-step, .timeline-milestone { transition: background-color .25s ease }
 
 .scroll-progress-fill {
-  background: linear-gradient(90deg, #8be9ff, #7ca8ff 55%, #c1a8ff);
-  box-shadow: 0 0 14px rgba(139, 233, 255, .48);
+  background: linear-gradient(90deg, var(--mn-highlight), var(--mn-highlight) 55%, var(--mn-highlight));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--mn-highlight) 48%, transparent);
 }
 
-.hero-register, .nav-register, .cta-bottom .button { box-shadow: 0 10px 32px rgba(124, 168, 255, .2) }
-.hero-register:hover, .nav-register:hover, .cta-bottom .button:hover { box-shadow: 0 12px 38px rgba(124, 168, 255, .3) }
+.hero-register, .nav-register, .cta-bottom .button { box-shadow: 0 10px 32px color-mix(in srgb, var(--mn-highlight) 20%, transparent) }
+.hero-register:hover, .nav-register:hover, .cta-bottom .button:hover { box-shadow: 0 12px 38px color-mix(in srgb, var(--mn-highlight) 30%, transparent) }
 
 @media (max-width: 760px) {
   .star-depth-near { display: none }
@@ -470,8 +470,8 @@
   .hero-section.hero-editorial {
     min-height: 100svh;
     background:
-      radial-gradient(ellipse at 58% 64%, rgba(124, 168, 255, .13), transparent 36%),
-      linear-gradient(180deg, rgba(5, 7, 17, .18), rgba(9, 13, 27, .63));
+      radial-gradient(ellipse at 58% 64%, color-mix(in srgb, var(--mn-highlight) 13%, transparent), transparent 36%),
+      linear-gradient(180deg, color-mix(in srgb, var(--mn-primary) 18%, transparent), color-mix(in srgb, var(--mn-primary) 63%, transparent));
   }
   .moon-journey {
     top: 42vh;

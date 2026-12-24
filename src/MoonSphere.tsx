@@ -49,7 +49,7 @@ const MoonSphere = forwardRef<MoonSceneHandle, MoonSphereProps>(function MoonSph
     geometry.setAttribute('uv2', geometry.attributes.uv.clone())
 
     const material = new THREE.MeshStandardMaterial({
-      color: 0xe7e6e2,
+      color: 0xcfd6d6,
       roughness: .96,
       metalness: .015,
       displacementScale: .024,
@@ -62,7 +62,7 @@ const MoonSphere = forwardRef<MoonSceneHandle, MoonSphereProps>(function MoonSph
     const atmosphere = new THREE.Mesh(
       new THREE.SphereGeometry(1.755, 128, 128),
       new THREE.ShaderMaterial({
-        uniforms: { rimColor: { value: new THREE.Color(0x8db7ee) } },
+        uniforms: { rimColor: { value: new THREE.Color(0x86b9b1) } },
         vertexShader: `
           varying vec3 vNormal;
           varying vec3 vViewPosition;
@@ -92,11 +92,11 @@ const MoonSphere = forwardRef<MoonSceneHandle, MoonSphereProps>(function MoonSph
     lunarGroup.add(atmosphere)
     scene.add(lunarGroup)
 
-    scene.add(new THREE.HemisphereLight(0xdce7fb, 0x121722, 1.05))
-    const keyLight = new THREE.DirectionalLight(0xfff9ef, 3)
+    scene.add(new THREE.HemisphereLight(0xcfd6d6, 0x041420, 1.05))
+    const keyLight = new THREE.DirectionalLight(0xcfd6d6, 3)
     keyLight.position.set(-4, 2.8, 5)
     scene.add(keyLight)
-    const rimLight = new THREE.DirectionalLight(0x7198d5, 1.45)
+    const rimLight = new THREE.DirectionalLight(0x86b9b1, 1.45)
     rimLight.position.set(4, .4, -3)
     scene.add(rimLight)
 
@@ -104,7 +104,7 @@ const MoonSphere = forwardRef<MoonSceneHandle, MoonSphereProps>(function MoonSph
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.08
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 1.55))
-    renderer.setClearColor(0x000000, 0)
+    renderer.setClearColor(0x041420, 0)
     host.appendChild(renderer.domElement)
 
     let disposed = false
