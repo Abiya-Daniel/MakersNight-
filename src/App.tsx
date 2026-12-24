@@ -8,7 +8,7 @@ import {
   ArrowRight, ArrowDown, ArrowUpRight, Bell, CircuitBoard, Cpu, Download, ExternalLink,
   LayoutDashboard, LogOut, Menu, Megaphone, Send, Settings, Trophy,
   UserRound, Users, X, CheckCircle2, ClipboardCheck, MessageSquare,
-  Eye, EyeOff, Search, Radio, Wrench, Lightbulb, Layers3
+  Eye, EyeOff, Search, Radio, Wrench, Lightbulb, Layers3, Plus, Trash2
 } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import './index.css'
@@ -24,11 +24,13 @@ type Profile = {
   department?: string; semester?: string; phone?: string; role: 'student' | 'admin';
   created_at?: string
 }
+type TeamMember = { full_name: string; email: string }
 type Submission = {
   id: string; application_id?: string; user_id: string; project_title?: string;
   problem_description?: string; problem_importance?: string; proposed_solution?: string;
   innovation?: string; technologies?: string; implementation_plan?: string;
   expected_impact?: string; ppt_link?: string; video_link?: string;
+  drive_link?: string; github_link?: string; team_members?: TeamMember[];
   declaration_accepted?: boolean; status: string; admin_feedback?: string;
   submitted_at?: string; updated_at: string
 }
@@ -122,7 +124,8 @@ function MySubmission({ session }: { session: any }) {
       <div className="submission-summary panel"><div><span className="overline">APPLICATION</span><h1>{submission.application_id}</h1><p>{submission.project_title}</p></div><StatusBadge status={submission.status} /></div>
       {submission.admin_feedback && <div className="feedback-box"><strong>Admin feedback</strong><p>{submission.admin_feedback}</p></div>}
       <div className="panel answer-view">{ideaQuestions.map(([field,title]) => <article key={field}><small>{title}</small><p>{(submission as any)[field] || 'Not provided'}</p></article>)}</div>
-      <div className="panel material-view"><h2>Project materials</h2><p><strong>PPT:</strong> {submission.ppt_link ? <a href={submission.ppt_link} target="_blank">Open presentation <ExternalLink size={14}/></a> : 'Not provided'}</p><p><strong>Video:</strong> {submission.video_link ? <a href={submission.video_link} target="_blank">Open video <ExternalLink size={14}/></a> : 'Not provided'}</p></div>
+      <div className="panel material-view"><h2>Project materials</h2><p><strong>Project files:</strong> {submission.drive_link ? <a href={submission.drive_link} target="_blank" rel="noreferrer">Open Drive folder <ExternalLink size={14}/></a> : 'Not provided'}</p><p><strong>GitHub:</strong> {submission.github_link ? <a href={submission.github_link} target="_blank" rel="noreferrer">Open repository <ExternalLink size={14}/></a> : 'Not provided'}</p><p><strong>PPT:</strong> {submission.ppt_link ? <a href={submission.ppt_link} target="_blank" rel="noreferrer">Open presentation <ExternalLink size={14}/></a> : 'Not provided'}</p><p><strong>Video:</strong> {submission.video_link ? <a href={submission.video_link} target="_blank" rel="noreferrer">Open video <ExternalLink size={14}/></a> : 'Not provided'}</p></div>
+      <div className="panel material-view"><h2>Team members</h2><p>{submission.team_members?.length ? submission.team_members.map(member => `${member.full_name} (${member.email})`).join(', ') : 'You are participating as an individual.'}</p></div>
       <Link className="button primary" to="/dashboard/submit">Edit Submission</Link>
     </div>
   )
@@ -909,6 +912,7 @@ function SubmissionForm({ session, profile }: { session: any; profile: Profile |
   const [draft, setDraft] = useState<any>({})
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
   useEffect(() => {
     if (!supabase) {
       const demoSubmission = localStorage.getItem('makersnight-demo-submission')
@@ -921,58 +925,93 @@ function SubmissionForm({ session, profile }: { session: any; profile: Profile |
   }, [session])
 
   async function save(finalSubmit = false) {
-    setSaving(true); setMessage('')
-    if (!supabase) {
-      const next = {
-        ...draft,
-        id: draft.id || crypto.randomUUID(),
+    setSaving(true); setMessage(''); setError('')
+    try {
+      if (finalSubmit) {
+        const missing = ideaQuestions.find(([field]) => !String(draft[field] || '').trim())
+        if (missing) throw new Error(`Please answer: ${missing[1]}`)
+        const members = (draft.team_members || []) as TeamMember[]
+        if (members.length > 3) throw new Error('A team can have at most 4 people, including you.')
+        if (members.some(member => !member.full_name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(member.email.trim()))) {
+          throw new Error('Enter each team member’s name and a valid email address, or remove the empty member.')
+        }
+        for (const field of ['drive_link', 'github_link', 'ppt_link', 'video_link']) {
+          const value = String(draft[field] || '').trim()
+          if (value) {
+            try { new URL(value) } catch { throw new Error('Project links must be valid URLs, including https://.') }
+          }
+        }
+        if (!draft.declaration_accepted) throw new Error('Please accept the declaration before submitting.')
+      }
+      if (!supabase) {
+        const next = {
+          ...draft,
+          team_members: draft.team_members || [],
+          id: draft.id || crypto.randomUUID(),
+          user_id: session.user.id,
+          application_id: finalSubmit ? (draft.application_id || `MN26-${String(Date.now()).slice(-4).padStart(4,'0')}`) : draft.application_id,
+          status: finalSubmit ? 'Submitted' : 'Submission Pending',
+          submitted_at: finalSubmit ? new Date().toISOString() : draft.submitted_at,
+          updated_at: new Date().toISOString(),
+          declaration_accepted: !!draft.declaration_accepted
+        }
+        localStorage.setItem('makersnight-demo-submission', JSON.stringify(next))
+        setDraft(next)
+        setMessage(finalSubmit ? `Idea submitted successfully. Application ID: ${next.application_id}` : 'Draft saved successfully.')
+        return
+      }
+      const payload = {
+        id: draft.id,
         user_id: session.user.id,
-        application_id: finalSubmit ? (draft.application_id || `MN26-${String(Date.now()).slice(-4).padStart(4,'0')}`) : draft.application_id,
+        project_title: draft.project_title || null,
+        problem_description: draft.problem_description || null,
+        problem_importance: draft.problem_importance || null,
+        proposed_solution: draft.proposed_solution || null,
+        innovation: draft.innovation || null,
+        technologies: draft.technologies || null,
+        implementation_plan: draft.implementation_plan || null,
+        expected_impact: draft.expected_impact || null,
+        ppt_link: draft.ppt_link || null,
+        video_link: draft.video_link || null,
+        drive_link: draft.drive_link || null,
+        github_link: draft.github_link || null,
+        team_members: draft.team_members || [],
+        declaration_accepted: !!draft.declaration_accepted,
         status: finalSubmit ? 'Submitted' : 'Submission Pending',
         submitted_at: finalSubmit ? new Date().toISOString() : draft.submitted_at,
-        updated_at: new Date().toISOString(),
-        declaration_accepted: finalSubmit ? !!draft.declaration_accepted : !!draft.declaration_accepted
+        application_id: finalSubmit ? (draft.application_id || await getApplicationId()) : draft.application_id,
+        updated_at: new Date().toISOString()
       }
-      localStorage.setItem('makersnight-demo-submission', JSON.stringify(next))
-      setDraft(next)
-      setMessage(finalSubmit ? `Idea submitted successfully. Application ID: ${next.application_id}` : 'Draft saved successfully.')
+      const { error: saveError } = await supabase.from('idea_submissions').upsert(payload, { onConflict: 'user_id' }).select().single()
+      if (saveError) throw saveError
+      setMessage(finalSubmit ? 'Idea submitted successfully.' : 'Draft saved successfully.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to save your submission. Please try again.')
+    } finally {
       setSaving(false)
-      return
     }
-    const payload = {
-      id: draft.id,
-      user_id: session.user.id,
-      project_title: draft.project_title || null,
-      problem_description: draft.problem_description || null,
-      problem_importance: draft.problem_importance || null,
-      proposed_solution: draft.proposed_solution || null,
-      innovation: draft.innovation || null,
-      technologies: draft.technologies || null,
-      implementation_plan: draft.implementation_plan || null,
-      expected_impact: draft.expected_impact || null,
-      ppt_link: draft.ppt_link || null,
-      video_link: draft.video_link || null,
-      declaration_accepted: finalSubmit ? draft.declaration_accepted : (draft.declaration_accepted || false),
-      status: finalSubmit ? 'Submitted' : 'Submission Pending',
-      submitted_at: finalSubmit ? new Date().toISOString() : draft.submitted_at,
-      application_id: finalSubmit ? (draft.application_id || await getApplicationId()) : draft.application_id,
-      updated_at: new Date().toISOString()
-    }
-    const { error } = await supabase.from('idea_submissions').upsert(payload, { onConflict: 'user_id' }).select().single()
-    if (error) setMessage(error.message)
-    else { setMessage(finalSubmit ? 'Idea submitted successfully.' : 'Draft saved successfully.') }
-    setSaving(false)
   }
   async function getApplicationId() {
-    const { data } = await supabase!.rpc('generate_application_id')
+    const { data, error: idError } = await supabase!.rpc('generate_application_id')
+    if (idError) throw idError
+    if (!data) throw new Error('Could not generate an application ID. Please try again.')
     return data
   }
   function update(field: string, value: any) { setDraft((old: any) => ({ ...old, [field]: value })) }
-  const steps = ['Student Information','Idea Information','Project Materials','Declaration','Review']
+  function updateMember(index: number, field: keyof TeamMember, value: string) {
+    const members = [...((draft.team_members || []) as TeamMember[])]
+    members[index] = { ...members[index], [field]: value }
+    update('team_members', members)
+  }
+  function addMember() {
+    const members = (draft.team_members || []) as TeamMember[]
+    if (members.length < 3) update('team_members', [...members, { full_name: '', email: '' }])
+  }
+  const steps = ['Student Information','Idea Information','Team & Project Links','Declaration','Review']
   return (
     <div className="submission-form">
       <div className="panel-head submission-head"><div><span className="overline">IDEA APPLICATION</span><h1>Submit your innovation</h1></div><button className="button outline" onClick={() => save(false)} disabled={saving}>Save Draft</button></div>
-      <div className="stepper">{steps.map((name,i) => <button key={name} onClick={() => setStep(i)} className={i === step ? 'active' : i < step ? 'complete' : ''}><span>{i+1}</span><small>{name}</small></button>)}</div>
+      <div className="stepper">{steps.map((name,i) => <button type="button" key={name} onClick={() => setStep(i)} className={i === step ? 'active' : i < step ? 'complete' : ''}><span>{i+1}</span><small>{name}</small></button>)}</div>
       <div className="panel form-panel">
         {step === 0 && <div className="form-grid">
           <label>Full Name<input value={draft.full_name || profile?.full_name || ''} onChange={e => update('full_name',e.target.value)} required /></label>
@@ -984,6 +1023,12 @@ function SubmissionForm({ session, profile }: { session: any; profile: Profile |
         </div>}
         {step === 1 && <div className="questions">{ideaQuestions.map(([field,title,guidance]) => <label key={field}><span>{title}</span><small>{guidance}</small>{field === 'project_title' ? <input value={draft[field] || ''} onChange={e => update(field,e.target.value)} maxLength={120} required /> : <textarea value={draft[field] || ''} onChange={e => update(field,e.target.value)} maxLength={3000} required />}</label>)}</div>}
         {step === 2 && <div className="form-grid">
+          <div className="full-span team-section">
+            <div className="team-heading"><div><strong>Team members</strong><small>Add up to 3 teammates. You are counted as the first member (maximum team size: 4).</small></div><button type="button" className="button outline" onClick={addMember} disabled={(draft.team_members || []).length >= 3}><Plus size={16}/>Add member</button></div>
+            {(draft.team_members || []).map((member: TeamMember, index: number) => <div className="team-member-row" key={index}><label>Member {index + 2} name<input value={member.full_name} onChange={e => updateMember(index, 'full_name', e.target.value)} placeholder="Full name" /></label><label>Email address<input type="email" value={member.email} onChange={e => updateMember(index, 'email', e.target.value)} placeholder="teammate@example.com" /></label><button type="button" className="icon-button remove-member" aria-label={`Remove member ${index + 2}`} onClick={() => update('team_members', (draft.team_members as TeamMember[]).filter((_: TeamMember, i: number) => i !== index))}><Trash2 size={17}/></button></div>)}
+          </div>
+          <label className="full-span">Project files / Google Drive link <small>Optional · Link to your project folder or files</small><input type="url" value={draft.drive_link || ''} onChange={e => update('drive_link',e.target.value)} placeholder="https://" /></label>
+          <label>GitHub repository <small>Optional · Public repository or shared access</small><input type="url" value={draft.github_link || ''} onChange={e => update('github_link',e.target.value)} placeholder="https://github.com/…" /></label>
           <label>PPT Presentation Link <small>Optional · Google Drive, OneDrive or another accessible link</small><input type="url" value={draft.ppt_link || ''} onChange={e => update('ppt_link',e.target.value)} placeholder="https://" /></label>
           <label>Project Demonstration Video <small>Optional · YouTube or Google Drive link</small><input type="url" value={draft.video_link || ''} onChange={e => update('video_link',e.target.value)} placeholder="https://" /></label>
           <div className="full-span reminder">Please enable public or invited link access so the organizers can review your materials.</div>
@@ -992,8 +1037,9 @@ function SubmissionForm({ session, profile }: { session: any; profile: Profile |
         {step === 4 && <div className="review-list">
           <h2>Review and submit</h2>
           {ideaQuestions.map(([field,title]) => <div key={field}><small>{title}</small><p>{draft[field] || 'Not provided'}</p></div>)}
-          <div className="review-links"><p><strong>PPT:</strong> {draft.ppt_link || 'Not provided'}</p><p><strong>Video:</strong> {draft.video_link || 'Not provided'}</p></div>
+          <div className="review-links"><p><strong>Project files:</strong> {draft.drive_link || 'Not provided'}</p><p><strong>GitHub:</strong> {draft.github_link || 'Not provided'}</p><p><strong>PPT:</strong> {draft.ppt_link || 'Not provided'}</p><p><strong>Video:</strong> {draft.video_link || 'Not provided'}</p><p><strong>Team:</strong> {draft.team_members?.length ? draft.team_members.map((member: TeamMember) => `${member.full_name || 'Name missing'} (${member.email || 'email missing'})`).join(', ') : 'Individual submission'}</p></div>
         </div>}
+        {error && <div className="form-error" role="alert">{error}</div>}
         {message && <div className="form-success">{message}</div>}
         <div className="form-actions"><button type="button" className="button outline" disabled={step===0} onClick={() => setStep(step-1)}>Back</button>{step < 4 ? <button type="button" className="button primary" onClick={() => setStep(step+1)}>Continue<ArrowRight size={17}/></button> : <button type="button" className="button primary" disabled={!draft.declaration_accepted || saving} onClick={() => save(true)}>{saving?'Submitting…':'Final Submit'}</button>}</div>
       </div>
@@ -1030,7 +1076,7 @@ function AdminSubmissions({ shortlisted=false }: { shortlisted?: boolean }) {
   async function reopen(){ if(!selected||!supabase||!window.confirm('Allow this student to reopen and edit the submission?'))return; await supabase.from('idea_submissions').update({status:'Revision Requested',updated_at:new Date().toISOString()}).eq('id',selected.id);setSelected({...selected,status:'Revision Requested'}) }
   return <>
     <section className="panel"><div className="panel-head"><div><span className="overline">APPLICATIONS</span><h2>{shortlisted?'Shortlisted Ideas':'Idea Submissions'}</h2></div></div><div className="table-tools"><label><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search application, title or student"/></label></div><div className="table-wrap"><table><thead><tr><th>Application</th><th>Student</th><th>Project</th><th>Department</th><th>Status</th><th>Action</th></tr></thead><tbody>{filtered.map(r=><tr key={r.id}><td><strong>{r.application_id||'Draft'}</strong></td><td>{(r as any).profiles?.full_name||'—'}<small>{(r as any).profiles?.email||''}</small></td><td>{r.project_title||'Untitled'}</td><td>{(r as any).profiles?.department||'—'}</td><td><StatusBadge status={r.status}/></td><td><button className="table-action" onClick={()=>{setSelected(r);setFeedback(r.admin_feedback||'')}}>Review</button></td></tr>)}</tbody></table>{!filtered.length&&<div className="empty-state"><ClipboardCheck/><h3>No applications found</h3></div>}</div></section>
-    {selected&&<div className="modal-backdrop" onClick={()=>setSelected(null)}><aside className="review-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="overline">APPLICATION REVIEW</span><h2>{selected.application_id}</h2></div><button className="icon-button" onClick={()=>setSelected(null)}><X/></button></div><div className="review-modal-content"><h3>{selected.project_title}</h3><StatusBadge status={selected.status}/>{ideaQuestions.map(([field,title])=><article key={field}><small>{title}</small><p>{(selected as any)[field]||'Not provided'}</p></article>)}<div className="material-view"><p>PPT: {selected.ppt_link?<a href={selected.ppt_link} target="_blank">Open <ExternalLink size={14}/></a>:'Not provided'}</p><p>Video: {selected.video_link?<a href={selected.video_link} target="_blank">Open <ExternalLink size={14}/></a>:'Not provided'}</p></div><label>Private feedback<textarea value={feedback} onChange={e=>setFeedback(e.target.value)} placeholder="Feedback for the student"/></label><div className="review-actions"><button className="button outline" onClick={()=>updateStatus('Under Review')}>Under Review</button><button className="button primary" onClick={()=>updateStatus('Shortlisted')}>Shortlist</button><button className="button outline" onClick={()=>updateStatus('Revision Requested')}>Request Revision</button><button className="button outline danger" onClick={()=>updateStatus('Not Selected')}>Not Selected</button><button className="button outline" onClick={reopen}>Reopen Editing</button></div></div></aside></div>}
+    {selected&&<div className="modal-backdrop" onClick={()=>setSelected(null)}><aside className="review-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="overline">APPLICATION REVIEW</span><h2>{selected.application_id}</h2></div><button className="icon-button" onClick={()=>setSelected(null)}><X/></button></div><div className="review-modal-content"><h3>{selected.project_title}</h3><StatusBadge status={selected.status}/>{ideaQuestions.map(([field,title])=><article key={field}><small>{title}</small><p>{(selected as any)[field]||'Not provided'}</p></article>)}<div className="material-view"><p>Project files: {selected.drive_link?<a href={selected.drive_link} target="_blank" rel="noreferrer">Open Drive folder <ExternalLink size={14}/></a>:'Not provided'}</p><p>GitHub: {selected.github_link?<a href={selected.github_link} target="_blank" rel="noreferrer">Open repository <ExternalLink size={14}/></a>:'Not provided'}</p><p>PPT: {selected.ppt_link?<a href={selected.ppt_link} target="_blank" rel="noreferrer">Open <ExternalLink size={14}/></a>:'Not provided'}</p><p>Video: {selected.video_link?<a href={selected.video_link} target="_blank" rel="noreferrer">Open <ExternalLink size={14}/></a>:'Not provided'}</p><h4>Team members</h4>{selected.team_members?.length?selected.team_members.map((member,index)=><p key={index}>{member.full_name} · {member.email}</p>):<p>Individual submission</p>}</div><label>Private feedback<textarea value={feedback} onChange={e=>setFeedback(e.target.value)} placeholder="Feedback for the student"/></label><div className="review-actions"><button className="button outline" onClick={()=>updateStatus('Under Review')}>Under Review</button><button className="button primary" onClick={()=>updateStatus('Shortlisted')}>Shortlist</button><button className="button outline" onClick={()=>updateStatus('Revision Requested')}>Request Revision</button><button className="button outline danger" onClick={()=>updateStatus('Not Selected')}>Not Selected</button><button className="button outline" onClick={reopen}>Reopen Editing</button></div></div></aside></div>}
   </>
 }
 
