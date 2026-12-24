@@ -90,6 +90,7 @@ export function mountSpaceJourney(page: HTMLElement, { onProgress }: SpaceJourne
       })
       gsap.fromTo('.moon-scene', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.1, delay: .2, ease: 'power2.out' })
       gsap.set('.moon-journey', { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 1, rotation: 0, transformOrigin: '50% 50%' })
+      gsap.set('.moon-emergence-title', { xPercent: -50, y: 0, autoAlpha: 1 })
 
       const progressFill = page.querySelector<HTMLElement>('.scroll-progress-fill')
       if (progressFill) gsap.set(progressFill, { scaleX: 0, transformOrigin: 'left center' })
@@ -105,15 +106,28 @@ export function mountSpaceJourney(page: HTMLElement, { onProgress }: SpaceJourne
         }
       })
 
+      const heroTransition = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: '.hero-section',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: mobile ? .35 : .55,
+          invalidateOnRefresh: true
+        }
+      })
+
+      heroTransition
+        .to('.moon-journey', { x: width(.055), y: height(-.01), scale: mobile ? .96 : .98, duration: .25 }, 0)
+        .to('.moon-emergence-title', { y: height(.2), duration: .3 }, 0)
+        .to('.moon-journey', { x: width(.12), y: height(-.06), scale: mobile ? .7 : .68, duration: .3 }, .25)
+        .to('.moon-emergence-title', { autoAlpha: 0, duration: .12 }, .52)
+        .to('.moon-journey', { x: width(.16), y: height(-.13), scale: mobile ? .42 : .38, duration: .25 }, .55)
+        .to('.moon-journey', { x: width(.18), y: height(-.2), scale: mobile ? .3 : .22, autoAlpha: .38, duration: .2 }, .8)
+
       journey
-        .to('.moon-journey', { x: width(.07), y: height(-.1), scale: mobile ? .9 : .86, rotation: 2.5, duration: .18 }, 0)
-        .to('.moon-journey', { x: width(.16), y: height(-.2), scale: mobile ? .72 : .64, rotation: 6, duration: .2 }, .18)
-        .to('.moon-journey', { x: width(.24), y: height(-.29), scale: mobile ? .56 : .44, rotation: 10, duration: .2 }, .38)
-        .to('.moon-journey', { x: width(.3), y: height(-.35), scale: mobile ? .42 : .3, rotation: 13, duration: .2 }, .58)
-        .to('.moon-journey', { x: width(.34), y: height(-.4), scale: mobile ? .3 : .18, rotation: 16, autoAlpha: .7, duration: .22 }, .78)
         .to('.moon-glow', { autoAlpha: mobile ? .45 : .7, duration: .35 }, .2)
         .to('.moon-glow', { autoAlpha: .4, duration: .28 }, .7)
-        .fromTo('.moon-emergence-title', { y: 0, autoAlpha: 1 }, { y: -78, autoAlpha: 0, duration: .18 }, .06)
         .to('.hero-copy', { y: 64, autoAlpha: 0, duration: .18 }, .03)
         .to('.hero-topline, .hero-bottomline', { y: 28, autoAlpha: 0, duration: .14 }, 0)
         .to('.hero-atmosphere', { y: height(-.16), autoAlpha: 0, duration: .22 }, .04)
